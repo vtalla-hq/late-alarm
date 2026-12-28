@@ -137,7 +137,7 @@ The VIX Historical Data page now links `https://cdn-api.cboe.com/api/global/us_i
   > "In order to use any Cboe logo, data, photo/image or other content contained in Cboe websites (collectively 'Cboe Content'), you must receive approval in advance from Cboe."
   > "You are not approved to use Cboe Content until a license agreement has been signed by both you and Cboe."
 - From `https://www.cboe.com/global-disclaimers/`:
-  > "No data, values, or other content contained in this document ... may be modified, reverse-engineered, reproduced, or distributed in any form or by any means, or stored in a database or retrieval system, without the prior written permission of Cboe."
+  > "No data, values, or other content ... may be modified, reverse-engineered, reproduced, or distributed in any form or by any means, or stored in a database or retrieval system, without the prior written permission of Cboe."
 
 ### What Cboe Allows
 Only viewing, printing, and downloading **one copy** for personal non-commercial use in connection with Cboe products and services, with notices intact. Any broader storage, derivative work, display, publication, or distribution requires advance written approval (`permissions@cboe.com`) and a signed license agreement.
