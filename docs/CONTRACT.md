@@ -22,7 +22,8 @@ Header-only in `cpp/pricing.hpp`, bound in `cpp/bindings.cpp`. Arrays are float6
 | `pnl_shortcut(par[8], vol, days, moves[n,10])` | the same with the delta-gamma shortcut: first and own second derivatives in the index's simple return, the change in volatility (not its log) and each yield, plus time; no cross terms |
 
 The option's interest rate is `4 * ln(1 + y3m / 4)`. The index is reset to 100 every evening, so profit on
-the index is `40 * (exp(move[0]) - 1)`. `pnl_*` release the GIL and give the same bits whatever the number of threads.
+the index is `40 * (exp(move[0]) - 1)`. `bond` returns a dict (`price`, `duration`, `convexity`, `dv01`) and takes `age` in years. `sensitivities` returns two arrays of 11: the index's
+simple return, the change in volatility, the 8 yields, and time in years. `pnl_*` take `threads` (1 to 4, default 4) and `days` from 0 to 30. They release the GIL and give the same bits whatever the number of threads.
 
 ## Data, `late_alarm.data`
 - `scripts/download.py` fetches into `raw/` and checks checksums. `raw/` is never committed.
@@ -30,7 +31,7 @@ the index is `40 * (exp(move[0]) - 1)`. `pnl_*` release the GIL and give the sam
 - `simulate(seed, days) -> DataFrame` with the same columns, plus the true volatility state. Tests use only this.
 
 ## Models, `late_alarm.models`
-- `run(market) -> DataFrame` in long form: `date, model, valuation (full, shortcut, delta), var99, var975, es975`, plus the book's profit per date.
+- `run(market) -> (forecasts, profit)`. `forecasts` is in long form: `date, model, valuation (full, shortcut, delta), var99, var975, es975`. `profit` is the book's profit per date, by full repricing and by the shortcut.
 - A forecast for day `t` may read rows up to `t-1` and the date of `t`, nothing else.
 
 ## Judging, `late_alarm.judge`
