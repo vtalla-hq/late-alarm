@@ -21,10 +21,13 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 
 - `HYPOTHESES.md` attacked by a new Opus agent on simulated markets: 15 findings, 5 of them blockers, all accepted (yardstick leaves out its own day, 250-day blocks for
   costs, sign-flip test for lateness, exact GARCH and FHS recursion, H7 against smallest variance). The head then checked the new option volatility and strike rule on three simulated markets: needed level 0.90
-  to 0.99 of the true risk, true model 0.8 to 2.3 days late on average, no advantage for EWMA. Frozen and pushed in the commit named "Freeze the hypotheses".
+  to 0.99 of the true risk, true model 0.8 to 2.3 days late on average, no advantage for EWMA. Frozen and pushed at 4aaf3d7; `raw/` did not exist yet.
 
 ## In progress
-- F2 C++ core: Opus agent, owns `cpp/`, `tests/test_core.py`, `tests/test_book.py`, `docs/PRICING.md`, lane `f2` in WSL.
+- F2 C++ core: Opus agent, task ...59100434, owns `cpp/`, `tests/test_core.py`, `tests/test_book.py`, `docs/PRICING.md`, lane `f2`.
+- F1 data: Neon agent, task ...95052f42, owns `scripts/download.py`, `sql/`, `src/late_alarm/data.py`, `tests/test_data.py`, lane `data`.
 
 ## Next
-- F1 download script and F3 book (Neon), F4 models (Opus), F5 judging (Opus), F6, F7, site, P1.
+- Reviews: F2 by a new Opus agent and by Neon, F1 data by Opus or the head.
+- F3 book and profit explained (Neon), F4 models (Opus, simulated market only), F5 judging (Opus, simulated market only). Then review, then the head makes the first real run and logs its commit.
+- F6, F7 (R, must not read the Python models), site, P1.
