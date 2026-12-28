@@ -16,4 +16,20 @@ jobs:
         with: {version: "0.14.0"}
       - run: uv sync --locked
       - run: uv run --no-sync ruff check .
-      - run: uv run --no-sync pytest -q
+      # QuantLib is a second opinion for the tests, not a dependency
+      - run: uv run --no-sync --with QuantLib==1.44.1 pytest -q -rs
+  native:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      FLAGS: -std=c++20 -O1 -g -Wall -Wextra -Werror -pthread -fno-sanitize-recover=all
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Self-check with address and undefined-behaviour sanitizers
+        run: |
+          g++ $FLAGS -fsanitize=address,undefined -DSELF_CHECK cpp/fuzz.cpp -o self_check
+          ./self_check
+      - name: Fuzz for 60 seconds
+        run: |
+          clang++ $FLAGS -fsanitize=fuzzer,address,undefined cpp/fuzz.cpp -o fuzz
+          ./fuzz -max_total_time=60 -max_len=512 -print_final_stats=1
