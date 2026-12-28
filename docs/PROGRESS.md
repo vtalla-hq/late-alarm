@@ -23,11 +23,15 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   costs, sign-flip test for lateness, exact GARCH and FHS recursion, H7 against smallest variance). The head then checked the new option volatility and strike rule on three simulated markets: needed level 0.90
   to 0.99 of the true risk, true model 0.8 to 2.3 days late on average, no advantage for EWMA. Frozen and pushed at 4aaf3d7; `raw/` did not exist yet.
 
+- F1 data (Neon), commits fcf7e36 to 99ef203. 9,197 shared days, January 2, 1990 to October 30, 2026. The head rebuilt the table with separate pandas code: same dates, largest difference
+  4e-16. No values are in git.
+- F2 core pushed (e094292 to ca40bf0). References, 19 broken-on-purpose checks and speed are in `docs/PRICING.md`. Not reviewed yet.
+
 ## In progress
-- F2 C++ core: Opus agent, task ...59100434, owns `cpp/`, `tests/test_core.py`, `tests/test_book.py`, `docs/PRICING.md`, lane `f2`.
-- F1 data: Neon agent, task ...95052f42, owns `scripts/download.py`, `sql/`, `src/late_alarm/data.py`, `tests/test_data.py`, lane `data`.
+- F2 C++ core: Opus agent, task ...59100434, finishing. Lane `f2`.
+- F4 models: Opus agent, task ...69f575b4, owns `src/late_alarm/models.py`, `tests/test_models.py`, `tests/test_lookahead.py`, lane `f4`. Simulated markets only.
 
 ## Next
-- Reviews: F2 by a new Opus agent and by Neon, F1 data by Opus or the head.
-- F3 book and profit explained (Neon), F4 models (Opus, simulated market only), F5 judging (Opus, simulated market only). Then review, then the head makes the first real run and logs its commit.
+- Reviews: F2 by a new Opus agent and by Neon.
+- F5 judging (Opus, simulated market only), F3 profit explained (Neon). Then review of F4 and F5, then the head makes the first real run and logs its commit.
 - F6, F7 (R, must not read the Python models), site, P1.
