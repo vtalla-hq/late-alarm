@@ -1,0 +1,12 @@
+# Market data is downloaded by scripts/download.py, never committed
+raw/
+PROMPT.md
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+build/
+*.duckdb
+*.so
+*.pyd
