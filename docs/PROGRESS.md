@@ -19,10 +19,12 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   with a volatility worked out from past market returns instead. Kenneth French's data may be used for "summary statistics, charts, and figures" but
   not passed on in any form, so no daily series goes in git or on the site.
 
+- `HYPOTHESES.md` attacked by a new Opus agent on simulated markets: 15 findings, 5 of them blockers, all accepted (yardstick leaves out its own day, 250-day blocks for
+  costs, sign-flip test for lateness, exact GARCH and FHS recursion, H7 against smallest variance). The head then checked the new option volatility and strike rule on three simulated markets: needed level 0.90
+  to 0.99 of the true risk, true model 0.8 to 2.3 days late on average, no advantage for EWMA. Frozen and pushed in the commit named "Freeze the hypotheses".
+
 ## In progress
-- Review of the draft `HYPOTHESES.md` (not committed yet) by a new Opus agent, simulated data only.
 - F2 C++ core: Opus agent, owns `cpp/`, `tests/test_core.py`, `tests/test_book.py`, `docs/PRICING.md`, lane `f2` in WSL.
 
 ## Next
-- Head: fix the draft, commit and push it. Only then may anything run on real data.
 - F1 download script and F3 book (Neon), F4 models (Opus), F5 judging (Opus), F6, F7, site, P1.

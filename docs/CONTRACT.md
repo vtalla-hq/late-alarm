@@ -19,9 +19,9 @@ Header-only in `cpp/pricing.hpp`, bound in `cpp/bindings.cpp`. Arrays are float6
 | `implied_vol(is_call, price, spot, strike, time, rate)` | vol, or `ValueError` if no vol gives that price |
 | `sensitivities(par[8], vol)` | first and second derivatives of the book's value for the 10 factors and time |
 | `pnl_full(par[8], vol, days, moves[n,10])` | n profits of the standard book after `days` calendar days and each move, by full repricing |
-| `pnl_shortcut(par[8], vol, days, moves[n,10])` | the same with the delta-gamma shortcut |
+| `pnl_shortcut(par[8], vol, days, moves[n,10])` | the same with the delta-gamma shortcut: first and own second derivatives in the index's simple return, the change in volatility (not its log) and each yield, plus time; no cross terms |
 
-The option's interest rate is the continuously compounded zero rate at its remaining time, held flat at the 3-month node below 3 months. The index is reset to 100 every evening, so profit on
+The option's interest rate is `4 * ln(1 + y3m / 4)`. The index is reset to 100 every evening, so profit on
 the index is `40 * (exp(move[0]) - 1)`. `pnl_*` release the GIL and give the same bits whatever the number of threads.
 
 ## Data, `late_alarm.data`
