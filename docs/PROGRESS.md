@@ -30,12 +30,16 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - F4 models and F5 judging, written by two Opus agents that a usage limit stopped before they could commit or report. On December 29, 2026 the head ran every test file in WSL: 596 passed, 2 skipped (they need
   QuantLib). **Neither part is reviewed yet**, their broken-on-purpose checks were never reported, and `scripts/check_method.py` has no saved result. Nothing has run on real data.
 
+- F3 (`explain.py`) and F6 (`portfolio.py`), written by the head while both agent slots were busy. 9 tests pass, one of them a separate linear program that finds the same smallest ES. Not wired into
+  `__main__.py` yet, because that file is under review. **Not reviewed yet.**
+
 ## In progress
-- Head: `scripts/check_method.py` in the background, and a full-length run on a simulated market.
-- Reviews of F2, F4 and F5 by new Opus agents.
+- Head, in the background in WSL lane `check`: a full-length simulated run, then `scripts/check_method.py 60 300`. No real data.
+- F4 review: new Opus agent, task ...82ddcd92, lane `r4`. F5 review: new Opus agent, task ...16e4e510, lane `r5`. They change nothing in the repo.
 
 ## Next
+- F2 review by a new Opus agent, F3 and F6 reviews by another agent.
 - Fix what the reviews find, re-check, then second reviews by Neon.
-- F3 profit explained (Neon).
+- Wire F3 and F6 into `__main__.py` (H7 goes into `hypotheses`).
 - Then the head makes the first real run and logs its commit.
-- F6, F7 (R, must not read the Python models), site, P1.
+- F7 (R, must not read the Python models), site, P1.
