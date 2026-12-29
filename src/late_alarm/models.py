@@ -17,7 +17,7 @@ from late_alarm import _core
 from late_alarm.data import YIELD_COLS
 
 SEED = 20261228
-DRAWS = 5000
+DRAWS = 50_000
 SHORT, LONG = 500, 1000  # days of history: HS, VC and MC use the short window, GARCH and FHS the long one
 FIRST = LONG + 1  # the first day with 1,000 moves before it
 REFIT = 21
@@ -120,10 +120,13 @@ def fit_garch(moves):
         variance = garch_variance(squares, persistence * share, persistence * (1 - share))[:-1]
         return np.mean(np.log(variance) + squares / variance)
 
-    # The likelihood can have more than one peak, so start from the best point of a coarse grid
+    # After a crash the likelihood can have more than one peak, so climb from the five best points of a coarse grid
     grid = [(p, s) for p in (0.3, 0.7, 0.9, 0.97, 0.995) for s in (0.02, 0.05, 0.1, 0.2, 0.5)]
-    best = minimize(loss, min(grid, key=loss), method="L-BFGS-B", bounds=[(0, MAX_PERSISTENCE), (0, 1)])
-    persistence, share = best.x
+    climbs = [
+        minimize(loss, start, method="L-BFGS-B", bounds=[(0, MAX_PERSISTENCE), (0, 1)])
+        for start in sorted(grid, key=loss)[:5]
+    ]
+    persistence, share = min(climbs, key=lambda climb: climb.fun).x
     return persistence * share, persistence * (1 - share)
 
 
@@ -168,7 +171,6 @@ def ml_block(inputs, losses, t):
             max_leaf_nodes=8,
             min_samples_leaf=50,
             early_stopping=False,
-            random_state=SEED,
         ).fit(inputs[past], losses[past])
         for level in (0.99, 0.975)
     )
@@ -176,7 +178,9 @@ def ml_block(inputs, losses, t):
     beaten = losses[past] > fitted
     es_ratio = np.mean(losses[past][beaten] / fitted[beaten])
     var975 = tree975.predict(inputs[block])
-    return np.column_stack([tree99.predict(inputs[block]), var975, var975 * es_ratio])
+    # The two are fitted apart, so the 99% one can come out below the 97.5% one. It is then raised to it.
+    var99 = np.maximum(tree99.predict(inputs[block]), var975)
+    return np.column_stack([var99, var975, var975 * es_ratio])
 
 
 # ---- All models, every day ----
@@ -240,7 +244,10 @@ def run(market):
         date = market.index[t]
         for name, pnl in VALUATIONS.items():
             for model, moves_tomorrow in imagined.items():
-                rows.append((date, model, name, *risk(-value(pnl, t, moves_tomorrow))))
+                try:
+                    rows.append((date, model, name, *risk(-value(pnl, t, moves_tomorrow))))
+                except ValueError as error:
+                    raise ValueError(f"{model} {name} on {date.date()}: {error}") from error
             rows.append((date, "ML", name, *ml[name][t - FIRST]))
         for model, (vol, corr) in normal_models.items():
             rows.append((date, model, "delta", *delta_normal(par[t - 1], option_vol[t - 1], days[t], vol, corr)))

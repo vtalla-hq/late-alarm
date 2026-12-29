@@ -75,6 +75,19 @@ def check_true_model(seed, days=DAYS, first=FIRST, draws=DRAWS_PER_DAY):
     }
 
 
+def stand_ins(profit, seed):
+    """Four quick 99% VaR forecasts from the book's past profits, each known the evening before."""
+    loss = pd.Series(-profit)
+    heads = np.random.default_rng(seed).random(len(loss)) < 0.5
+    var = {
+        "HS": loss.rolling(500).quantile(0.99),
+        "EWMA": 2.326 * np.sqrt((loss**2).ewm(alpha=0.06).mean()),
+        "half A": loss.where(heads).rolling(500, min_periods=100).quantile(0.99),
+        "half B": loss.where(~heads).rolling(500, min_periods=100).quantile(0.99),
+    }
+    return {name: v.shift(1).to_numpy() for name, v in var.items()}
+
+
 def check_rules(seed):
     """One market: do the rules call a difference between two equally good models, and what do calm costs come to?
 
@@ -84,15 +97,7 @@ def check_rules(seed):
     market = data.simulate(seed, DAYS)
     profit = book_profit(market)
     turns, needed, calm = events(market, profit, FIRST)
-    loss = pd.Series(-profit)
-    heads = np.random.default_rng(seed).random(DAYS) < 0.5
-    var = {
-        "HS": loss.rolling(500).quantile(0.99),
-        "EWMA": 2.326 * np.sqrt((loss**2).ewm(alpha=0.06).mean()),
-        "half A": loss.where(heads).rolling(500, min_periods=100).quantile(0.99),
-        "half B": loss.where(~heads).rolling(500, min_periods=100).quantile(0.99),
-    }
-    var = {name: v.shift(1).to_numpy() for name, v in var.items()}
+    var = stand_ins(profit, seed)
     late = {name: np.array([judge.days_late(v, needed[t], t)[0] for t in turns]) for name, v in var.items()}
 
     is_calm = np.repeat(calm[FIRST:, None], len(var), axis=1).astype(float)
@@ -148,6 +153,11 @@ def summarise_true_model(rows):
             "middle_80_percent": judge.quantile_range(distance, 0.8),
         },
         "passes": {
+            # 5% is the stated rate. Two standard errors either side allow for the number of markets
+            "tests reject the true model at about 5%": all(
+                r["share"] <= 0.05 + 2 * np.sqrt(0.05 * 0.95 / len(rows)) for r in rejected["true"].values()
+            ),
+            "Kupiec catches 30% too low in every market": rejected["too_low"]["kupiec"]["share"] == 1,
             "true model 0 or 1 days late in at least 70% of turns": bool(np.mean(late <= 1) >= 0.7),
             "true model under 3 days late on average": bool(late.mean() < 3),
         },

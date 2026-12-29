@@ -29,18 +29,21 @@ def machine():
     return f"{names[0] if names else platform.processor()}, {platform.system()}, Python {platform.python_version()}"
 
 
-def without_nan(value):
-    """JSON has no NaN. A measure that couldn't be worked out becomes null."""
+def publishable(value):
+    """Numbers to 4 digits, so that daily moves can't be worked back from them. JSON has no NaN, so that becomes null."""
     if isinstance(value, dict):
-        return {key: without_nan(v) for key, v in value.items()}
+        return {key: publishable(v) for key, v in value.items()}
     if isinstance(value, list):
-        return [without_nan(v) for v in value]
-    return None if isinstance(value, float) and not math.isfinite(value) else value
+        return [publishable(v) for v in value]
+    if isinstance(value, float):
+        return float(f"{value:.4g}") if math.isfinite(value) else None
+    return value
 
 
 def write(results, folder):
     folder.mkdir(exist_ok=True)
-    text = json.dumps(without_nan(results), indent=1, allow_nan=False)
+    results = publishable(results)
+    text = json.dumps(results, indent=1, allow_nan=False)
     (folder / "results.json").write_text(text + "\n", encoding="utf-8", newline="\n")
     tables = {
         "models": judge.model_table(results),
@@ -48,7 +51,7 @@ def write(results, folder):
         "hypotheses": pd.DataFrame([{"hypothesis": h, "held": r["held"]} for h, r in results["hypotheses"].items()]),
     }
     for name, table in tables.items():
-        table.to_csv(folder / f"{name}.csv", index=False, float_format="%.6g", lineterminator="\n")
+        table.to_csv(folder / f"{name}.csv", index=False, lineterminator="\n")
 
 
 def main():

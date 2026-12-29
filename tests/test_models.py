@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import pytest
 from scipy import stats
+from scipy.linalg import sqrtm
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 from late_alarm import _core, data, models
@@ -14,10 +15,13 @@ FIRST, REFIT = models.FIRST, models.REFIT
 YIELDS = ["y3m", "y6m", "y1", "y2", "y3", "y5", "y7", "y10"]
 RISK = ["var99", "var975", "es975"]
 PNL = {"full": _core.pnl_full, "shortcut": _core.pnl_shortcut}
-# First forecast, just before and on a refit, and the last day. They include Mondays, when 3 calendar days have passed.
+# First forecast, just before and on a refit, and the last day
 DAYS = [FIRST, FIRST + REFIT - 1, FIRST + REFIT, FIRST + 58]
 
 MARKET = data.simulate(11, FIRST + 59)
+# Close the market until 7 calendar days have passed before the second of those days
+WAIT = 7 - (MARKET.index[DAYS[1]] - MARKET.index[DAYS[1] - 1]).days
+MARKET.index = MARKET.index[: DAYS[1]].append(MARKET.index[DAYS[1] :] + pd.Timedelta(days=WAIT)).rename("date")
 LEVELS = np.column_stack([np.log1p(MARKET["ret"]).cumsum(), np.log(MARKET["vol"]), MARKET[YIELDS]])
 MOVES = np.vstack([np.full(10, np.nan), LEVELS[1:] - LEVELS[:-1]])  # MOVES[t] is the move of day t
 
@@ -89,18 +93,22 @@ def test_hs_is_the_last_500_days(result, t, valuation):
 
 
 def slopes(t):
-    """Change in the book's profit per unit of each factor's move, and per day of time, from full repricing."""
-    h = 1e-5
-    up, down = losses(t, h * np.eye(10)), losses(t, -h * np.eye(10))
+    """Change in the book's profit per unit of each factor's move, and per day of time, from full repricing that evening."""
     before = MARKET.iloc[t - 1]
-    one_day = _core.pnl_full(before[YIELDS].to_numpy(), before["vol"], 1, np.zeros((1, 10)))[0]
-    return (down - up) / (2 * h), one_day
+
+    def profit(days, moves):
+        return _core.pnl_full(before[YIELDS].to_numpy(), before["vol"], days, moves)
+
+    h = 1e-5
+    factors = (profit(0, h * np.eye(10)) - profit(0, -h * np.eye(10))) / (2 * h)
+    one, two, three = (profit(days, np.zeros((1, 10)))[0] for days in (1, 2, 3))
+    return factors, 3 * one - 1.5 * two + three / 3  # the slope at 0 of the cubic through 0, 1, 2 and 3 days
 
 
 def formula(t, cov):
-    slope, one_day = slopes(t)
+    slope, per_day = slopes(t)
     sd = np.sqrt(slope @ cov @ slope)
-    gain = one_day * (MARKET.index[t] - MARKET.index[t - 1]).days
+    gain = per_day * (MARKET.index[t] - MARKET.index[t - 1]).days
     tail = stats.norm.expect(lambda z: z, lb=stats.norm.ppf(0.975)) / 0.025  # average of a normal's worst 2.5%
     return [2.3263479 * sd - gain, 1.9599640 * sd - gain, tail * sd - gain]
 
@@ -113,16 +121,15 @@ def ewma_by_weights(t):
     return 0.94 ** len(later) * (start.T @ start) / 250 + (later.T * (0.06 * 0.94**age)) @ later
 
 
-# 0.02: the slope of one day's time isn't quite the profit over one day, because the put decays faster and faster
 @pytest.mark.parametrize("t", DAYS)
 def test_delta_normal_vc_matches_the_formula(result, t):
     cov = np.cov(MOVES[t - 500 : t], rowvar=False)
-    assert forecast(result, t, "VC", "delta") == pytest.approx(formula(t, cov), abs=0.02)
+    assert forecast(result, t, "VC", "delta") == pytest.approx(formula(t, cov), abs=1e-4)
 
 
 @pytest.mark.parametrize("t", DAYS)
 def test_delta_normal_ewma_matches_the_formula(result, t):
-    assert forecast(result, t, "EWMA", "delta") == pytest.approx(formula(t, ewma_by_weights(t)), abs=0.02)
+    assert forecast(result, t, "EWMA", "delta") == pytest.approx(formula(t, ewma_by_weights(t)), abs=1e-4)
 
 
 @pytest.mark.parametrize("t", DAYS)
@@ -139,7 +146,7 @@ def test_floor_raises_volatility_and_keeps_correlation():
 
 def test_draws():
     normal, student = models.random_draws()
-    assert normal.shape == student.shape == (5000, 10)
+    assert normal.shape == student.shape == (50_000, 10)
     assert stats.kstest(normal.ravel(), "norm").pvalue > 0.01
     # Every column is t with 5 degrees of freedom, scaled to variance 1. Columns share the chi-square, so test each.
     unit = stats.t(5, scale=np.sqrt(3 / 5))
@@ -165,10 +172,26 @@ def imagined():
 def test_random_moves_have_the_right_covariance(imagined, model):
     moves, target = imagined[0][model], imagined[1][model]
     vol = np.sqrt(np.diag(target))
-    assert moves.shape == (5000, 10)
-    assert np.abs(moves.mean(axis=0) / vol).max() < 4 / np.sqrt(5000)
-    # A covariance from 5,000 draws is off by about 0.02 for a normal and 0.04 for this t (in units of the volatilities)
-    assert np.abs((np.cov(moves, rowvar=False) - target) / np.outer(vol, vol)).max() < (0.16 if model == "MC" else 0.08)
+    assert moves.shape == (50_000, 10)
+    assert np.abs(moves.mean(axis=0) / vol).max() < 4 / np.sqrt(50_000)
+    # A variance from 50,000 draws is off by about 0.006 for a normal and 0.013 for this t (in units of the volatilities)
+    off = np.abs((np.cov(moves, rowvar=False) - target) / np.outer(vol, vol)).max()
+    assert off < (0.052 if model == "MC" else 0.026)
+
+
+@pytest.mark.parametrize("model", ["VC", "EWMA", "GARCH", "MC"])
+def test_random_moves_are_these_very_draws(imagined, model):
+    """The seed, the order of the draws and the symmetric square root, written out again."""
+    rng = np.random.default_rng(20261228)
+    draws = rng.standard_normal((50_000, 10))
+    if model == "MC":
+        draws = draws * np.sqrt(3 / rng.chisquare(5, size=(50_000, 1)))
+    cov = imagined[1][model]
+    vol = np.sqrt(np.diag(cov))
+    corr = cov / np.outer(vol, vol)
+    floors = np.array([0, 0] + [0.0001] * 8)
+    expected = draws @ sqrtm(corr).real * np.maximum(vol, floors)
+    assert imagined[0][model] == pytest.approx(expected, rel=1e-6, abs=1e-10)
 
 
 @pytest.mark.parametrize("model", ["VC", "EWMA", "GARCH", "MC"])
@@ -329,8 +352,26 @@ def test_ml_matches_the_slow_version(result, t, valuation):
     today = np.array([slow_inputs(t)])
     fitted, var975 = tree[0.975].predict(x), tree[0.975].predict(today)[0]
     ratio = np.mean([loss / v for loss, v in zip(y, fitted, strict=True) if loss > v])
-    expected = [tree[0.99].predict(today)[0], var975, var975 * ratio]
+    expected = [max(tree[0.99].predict(today)[0], var975), var975, var975 * ratio]
     assert forecast(result, t, "ML", valuation) == pytest.approx(expected, abs=1e-8)
+
+
+def test_ml_99_is_never_below_97_5():
+    rng = np.random.default_rng(1)
+    inputs = rng.uniform(size=(FIRST + REFIT, 10))
+    loss = rng.standard_t(3, size=FIRST + REFIT) * (1 + 3 * inputs[:, 0])
+    today = slice(FIRST, FIRST + REFIT)
+    past = slice(61, FIRST)
+    plain = [
+        HistGradientBoostingRegressor(
+            loss="quantile", quantile=level, learning_rate=0.05, max_leaf_nodes=8, min_samples_leaf=50, early_stopping=False
+        ).fit(inputs[past], loss[past]).predict(inputs[today])
+        for level in (0.99, 0.975)
+    ]  # fmt: skip
+    assert (plain[0] < plain[1]).any()  # or this test shows nothing
+    var99, var975, _ = models.ml_block(inputs, loss, FIRST).T
+    assert var975 == pytest.approx(plain[1])
+    assert var99 == pytest.approx(np.maximum(*plain))
 
 
 def test_ml_predicts_nothing_above_its_training_range():
@@ -362,9 +403,16 @@ def test_same_bits_with_one_thread(result, monkeypatch):
     pd.testing.assert_frame_equal(profit, result[1], check_exact=True)
 
 
-def test_yields_stuck_at_zero():
+def test_a_scenario_without_a_curve_names_the_model_and_the_day():
     market = data.simulate(12, FIRST + 3)
-    market["y3m"] = 0.0001  # never moves
+    market.loc[market.index[FIRST - 1] :, "y10"] += 0.09
+    with pytest.raises(ValueError, match=rf"HS full on {market.index[FIRST].date()}: no finite answer"):
+        models.run(market)
+
+
+def test_a_yield_stuck_at_zero():
+    market = data.simulate(12, FIRST + 3)
+    market["y3m"] = 0.0
     market["y6m"] = 0.0004 + rounded_and_mostly_flat().cumsum().round(4)[np.arange(len(market)) % 1000]
     forecasts, _ = models.run(market)
     assert np.isfinite(forecasts[RISK]).all(axis=None)
@@ -401,7 +449,9 @@ def chance_of_beating():
     Asking the true distribution instead of counting beaten days takes most of the luck out: 800 days would give only 8.
     """
     market = data.simulate(21, FIRST + 800)
-    forecasts, _ = models.run(market)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(models, "DRAWS", 5000)  # for speed: their luck is small against the bands below
+        forecasts, _ = models.run(market)
     var99 = forecasts[forecasts["valuation"] == "full"].pivot(index="date", columns="model", values="var99")
     chances = [
         (true_losses(market, t, 5000)[:, None] > var99.loc[market.index[t]].to_numpy()).mean(axis=0)

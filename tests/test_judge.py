@@ -153,10 +153,10 @@ def test_shortcuts_are_compared_with_the_hs_shortcut():
 
 def test_path_to_needed_averages_over_turns():
     var = np.arange(300.0)
-    path = judge.path_to_needed(var, [100, 200], {100: 100, 200: 400})
+    path = judge.path_to_needed(var, [100, 120, 140, 160, 200], {100: 100, 120: 120, 140: 140, 160: 160, 200: 400})
     assert len(path) == 66
-    assert path[0] == pytest.approx((95 / 100 + 195 / 400) / 2)
-    assert path[5] == pytest.approx((1 + 0.5) / 2)
+    assert path[0] == pytest.approx((95 / 100 + 115 / 120 + 135 / 140 + 155 / 160 + 195 / 400) / 5)
+    assert path[5] == pytest.approx((4 + 0.5) / 5)
 
 
 # Ranges and rules
@@ -167,13 +167,13 @@ def test_sign_flip_matches_every_possible_flip(differences):
     differences = np.array(differences)
     totals = [abs(np.dot(signs, differences)) for signs in itertools.product([-1, 1], repeat=len(differences))]
     exact = np.mean(np.array(totals) >= abs(differences.sum()))
-    # 4 standard errors of 10,000 random flips
-    assert judge.sign_flip_p(differences) == pytest.approx(exact, abs=4 * np.sqrt(exact * (1 - exact) / 10_000) + 1e-4)
+    assert judge.sign_flip_p(differences) == exact
 
 
 def test_sign_flip_cannot_be_clear_with_seven_turns():
-    assert judge.sign_flip_p(np.full(7, -60)) > 0.01  # exactly 2 / 2**7 = 0.0156
-    assert judge.sign_flip_p(np.full(8, -60)) <= 0.01  # exactly 2 / 2**8 = 0.0078
+    assert judge.sign_flip_p(np.full(7, -60)) == 2 / 2**7  # 0.0156
+    assert judge.sign_flip_p(np.full(8, -60)) == 2 / 2**8  # 0.0078
+    assert judge.sign_flip_p(np.full(60, 60)) == 2 / 2**60
     assert judge.sign_flip_p(np.zeros(12)) == 1
 
 
@@ -340,8 +340,8 @@ def test_basel_zones_count_every_trailing_window():
 
 def test_es_ratio_by_hand_and_a_loss_equal_to_var_does_not_count():
     loss, var, es = np.array([1.0, 5.0, 2.0, 7.0]), np.array([2.0, 4.0, 2.0, 4.0]), np.array([3.0, 6.0, 100.0, 4.0])
-    assert judge.es_ratio(loss, var, es) == (5 + 7) / (6 + 4)
-    assert math.isnan(judge.es_ratio(loss, var + 10, es))
+    assert judge.es_ratio(loss, var, es) == pytest.approx((5 + 7) / (0.025 * (3 + 6 + 100 + 4)))
+    assert judge.es_ratio(loss, var + 10, es) == 0
     assert (
         judge.forecast_tests(np.tile(loss, 100), np.tile(loss, 100), np.tile(var, 100), np.tile(es, 100))["days_beaten"]
         == 0
@@ -480,10 +480,10 @@ def test_equal_cost_makes_models_of_the_same_shape_equal(simulated_results):
 
 
 def test_results_can_be_published(simulated, simulated_results):
-    """Summary statistics only: no list as long as a crisis except the 66-day average, and none of the market's returns."""
+    """Summary statistics only: no list longer than the 66-day average, and none of the market's returns."""
     text = json.dumps(simulated_results)
     longest = max(len(x) for x in lists_in(simulated_results))
-    assert longest == 66
+    assert longest <= 66
     numbers = {round(abs(x), 12) for x in numbers_in(simulated_results)}
     assert not numbers & {round(abs(r), 12) for r in simulated[0]["ret"]}
     assert len(text) < 1_000_000
@@ -531,4 +531,4 @@ def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch)
     assert len(pd.read_csv(folder / "models.csv")) == 16
     assert len(pd.read_csv(folder / "shocks.csv")) == results["sample"]["shocks"]
     assert pd.read_csv(folder / "hypotheses.csv")["hypothesis"].tolist() == ["H1", "H2", "H3", "H4", "H5", "H6"]
-    assert command.without_nan({"a": [1.0, math.nan]}) == {"a": [1.0, None]}
+    assert command.publishable({"a": [1.23456, math.nan], "b": 2026}) == {"a": [1.235, None], "b": 2026}

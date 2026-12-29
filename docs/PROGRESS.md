@@ -42,12 +42,20 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - **Found by that check:** the ES ratio gives 1.08 for a model 30% too low, so it hardly notices. The code divides by the ES of beaten days only. The plan says "what the ES forecasts said to expect", which is
   2.5% of the sum of all ES forecasts. To settle with the F5 review, before any real run.
 
+- **F5 review** (new Opus agent): "ready after fixes 1 and 2". Its own version of the judging agreed with `judge.py` on about 590 numbers in each of three simulated markets, but the tests caught only 7 of 30 breaks.
+  Fixed: the ES measure, an exact sign-flip test, shocks before the first forecast, smaller points. `tests/test_judge_again.py` is a full second version of the judging, compared field by field.
+- **F4 review** (new Opus agent): "ready for real data after fixes 1 to 3", no look-ahead found, but the tests caught only 15 of 28 breaks. Fixed: GARCH climbs from five starting points instead of one (one start
+  stopped at the wrong peak in 3.1% of crash windows), 50,000 draws, ML's two VaRs can't cross, an error names its model and day, tests rebuild the exact draws, a 7-day gap is tested.
+- **Four amendments** in `HYPOTHESES.md`, dated December 29, 2026, committed before any real run. How that was checked: no session's commands ran `python -m late_alarm` without `--simulated`, no copy of the
+  tree holds a real `results/` file, and real data was opened only by the loader and the head's check of it.
+
 ## In progress
-- F4 review: new Opus agent, task ...82ddcd92, lane `r4`. F5 review: new Opus agent, task ...16e4e510, lane `r5`. They change nothing in the repo.
+- Broken-on-purpose checks again for F4 and F5, then a fresh re-check of the fixes.
 
 ## Next
-- F2 review by a new Opus agent, F3 and F6 reviews by another agent.
-- Fix what the reviews find, re-check, then second reviews by Neon.
+- F2, F3 and F6 review by a new Opus agent. The one started on December 29 hit a usage limit and reported nothing.
+- Fix what the reviews find, then second reviews by Neon.
 - Wire F3 and F6 into `__main__.py` (H7 goes into `hypotheses`).
+- Run `scripts/check_method.py` on the final code and save it in `results/`.
 - Then the head makes the first real run and logs its commit.
 - F7 (R, must not read the Python models), site, P1.

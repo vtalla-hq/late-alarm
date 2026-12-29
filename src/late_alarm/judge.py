@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.special import xlogy
 from scipy.stats import chi2
+from threadpoolctl import threadpool_limits
 
 SEED = 20261228
 DRAWS = 10_000
@@ -86,10 +87,17 @@ def quantile_range(draws, level):
 
 
 def sign_flip_p(differences):
-    """Two-sided p-value: how often random signs give a total at least as far from zero as the real one."""
-    signs = np.random.default_rng(SEED).choice([-1, 1], size=(DRAWS, len(differences)))
-    as_far = np.abs(signs @ differences) >= abs(differences.sum())
-    return float((1 + as_far.sum()) / (1 + DRAWS))
+    """Two-sided p-value: the share of all sign patterns whose total is at least as far from zero as the real one.
+
+    Differences are whole days, so the chance of every total can be built up one turn at a time. chance[i] belongs to
+    the total i - reach. For example, one turn with a difference of 2 gives totals -2 and 2, half each.
+    """
+    chance, reach = np.ones(1), 0
+    for size in np.abs(differences).astype(int):
+        chance = (np.pad(chance, (0, 2 * size)) + np.pad(chance, (2 * size, 0))) / 2
+        reach += size
+    totals = np.arange(-reach, reach + 1)
+    return float(chance[np.abs(totals) >= abs(differences.sum())].sum())
 
 
 def verdict(gap, is_clear, smallest_that_matters, above, below):
@@ -108,6 +116,7 @@ def compare_late(late, reference):
         "gap": gap,
         "range95": mean_range(differences),
         "p": p,
+        "smallest_possible_p": sign_flip_p(np.abs(differences)),  # if every turn had pointed the same way
         "verdict": verdict(gap, p <= 0.01, 3, "slower", "faster"),
     }
 
@@ -141,7 +150,12 @@ def late_table(var, events, needed, threshold=0.8):
 
 
 def path_to_needed(var, events, needed):
-    """Average over turns of VaR divided by the needed level, for days -5 to 60."""
+    """Average over turns of VaR divided by the needed level, for days -5 to 60.
+
+    With fewer than 5 turns the average could give away the daily moves of one crisis, so it is left out.
+    """
+    if len(events) < 5:
+        return []
     return np.nanmean([var[t - 5 : t + 61] / needed[t] for t in events], axis=0).tolist()
 
 
@@ -153,6 +167,8 @@ def calm_days(s, shocks):
     calm = s <= np.nanmedian(s)
     for t in shocks:
         calm[t : t + 61] = False
+    if not calm.any():
+        raise ValueError("this market has no calm days")
     return calm
 
 
@@ -175,6 +191,8 @@ def bootstrap_ratios(top, bottom):
         times_drawn = np.bincount(stationary_index(rng, n), minlength=n).astype(float)
         with np.errstate(invalid="ignore", divide="ignore"):
             draws[i] = (times_drawn @ top) / (times_drawn @ bottom)
+    if not np.isfinite(draws).all():
+        raise ValueError("a draw had no calm days, so the ranges can't be trusted")
     return draws
 
 
@@ -235,9 +253,8 @@ def basel_zones(beaten):
 
 
 def es_ratio(loss, var975, es975):
-    """Loss on days that beat the 97.5% VaR, divided by the ES forecast for those days. Above 1, ES is too small."""
-    beaten = loss > var975
-    return float(loss[beaten].sum() / es975[beaten].sum()) if beaten.any() else np.nan
+    """Total loss on days that beat the 97.5% VaR, divided by 2.5% of all ES forecasts. Above 1, ES is too small."""
+    return float(loss[loss > var975].sum() / (0.025 * es975.sum()))
 
 
 # Putting it together
@@ -282,7 +299,7 @@ def cost_table(loss, calm, var99, var975, es975):
         "calm_cost": (var * is_calm, is_calm),
         "calm_cost_es": (es * is_calm, is_calm),
         "share_beaten": (loss[:, None] > var, np.ones_like(var)),
-        "es_ratio": (loss[:, None] * in_tail, es * in_tail),
+        "es_ratio": (loss[:, None] * in_tail, 0.025 * es),
     }
     all_draws = bootstrap_ratios(*(np.hstack([pair[side] for pair in pairs.values()]).astype(float) for side in (0, 1)))
     draws = dict(zip(pairs, np.split(all_draws, len(pairs), axis=1), strict=True))
@@ -334,6 +351,8 @@ def check_hypotheses(late, late_equal_cost, cost, tests, ml_against_fhs, shortcu
     }
 
 
+# One BLAS thread, as in models.run
+@threadpool_limits.wrap(limits=1)
 def judge(market, forecasts, profit):
     """Every measure in HYPOTHESES.md except the portfolio choice, as one dictionary of summary statistics."""
     first, profit, var99, var975, es975 = line_up(market, forecasts, profit)
@@ -341,7 +360,7 @@ def judge(market, forecasts, profit):
 
     shocks = find_shocks(ret)
     ratio = {t: risk_ratio(profit, t) for t in shocks}
-    counted = [t for t in shocks if first <= t and t + 60 < len(ret)]
+    counted = [t for t in shocks if first < t and t + 60 < len(ret)]
 
     def turns_at(size):
         return [t for t in counted if ratio[t] >= size]
@@ -365,9 +384,10 @@ def judge(market, forecasts, profit):
     late = late_table(var99, turns, needed)
     late_equal_cost = late_table(var_equal_cost, turns, needed)
     late_all_shocks = late_table(var99, counted, needed)
+    late_all_shocks_equal_cost = late_table(var_equal_cost, counted, needed)
 
-    def ml_against_fhs(table):
-        return compare_late(np.array(table["ML full"]["each"]), np.array(table["FHS full"]["each"]))
+    def ml_against_fhs(table, valuation="full"):
+        return compare_late(*(np.array(table[f"{model} {valuation}"]["each"]) for model in ("ML", "FHS")))
 
     def h1_to_h6(late, late_equal_cost, turns):
         change = shortcut_change(var99["FHS full"], var99["FHS shortcut"], turns)
@@ -376,7 +396,7 @@ def judge(market, forecasts, profit):
     left_out = []
     for t in turns if len(turns) > 1 else []:
         others = [turn for turn in turns if turn != t]
-        tables = [late_table({name: v[name] for name in HEADLINE}, others, needed) for v in (var99, var_equal_cost)]
+        tables = [late_table(var, others, needed) for var in (var99, var_equal_cost)]
         left_out.append(
             {
                 "turn": str(market.index[t].date()),
@@ -423,6 +443,8 @@ def judge(market, forecasts, profit):
                 "turn_in_250_days_before": has_recent_turn(all_turns, t),
                 "needed_level": float(needed[t]),
                 "days_late": {name: late_all_shocks[name]["each"][i] for name in var99},
+                "days_late_equal_cost": {name: late_all_shocks_equal_cost[name]["each"][i] for name in var99},
+                "never_caught_up": [name for name in var99 if days_late(var99[name], needed[t], t)[1]],
             }
             for i, t in enumerate(counted)
         ],
@@ -434,6 +456,7 @@ def judge(market, forecasts, profit):
             "turns_of_1.25": late_table(var99, turns_at(1.25), needed),
             "turns_of_2": late_table(var99, turns_at(2), needed),
             "all_shocks": late_all_shocks,
+            "ml_against_fhs_shortcut": ml_against_fhs(late, "shortcut"),
         },
     }
 
