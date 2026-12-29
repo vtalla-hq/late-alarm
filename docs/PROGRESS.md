@@ -35,8 +35,14 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   weak test, now fixed and caught. **Not reviewed yet.**
 - Full-length simulated run (`python -m late_alarm --simulated`, 9,197 days, commit ea162b8, December 29, 2026): 9 min 15 s on a heavily loaded computer, main process at most 262 MB.
 
+- `scripts/check_method.py 60 300` at ea162b8, December 29, 2026, 8 min 41 s. Kupiec rejects the true model in 3% of 60 markets (standard error 2%) and one set 30% too low in all of them. The true model is
+  0 or 1 days late in 81% of 902 turns, 1.95 days on average, so both bars in the plan are met. Needed level: 0.99 of the true VaR on average, 0.81 to 1.19 for the middle 80%. Two equal models were called
+  faster or slower in 0.3% of 300 markets, dearer or cheaper in 6.7%. The 99% range of a cost difference held the truth in 89%, the 95% range of a single cost in only 68% to 75%.
+  To run again once the judging code is final.
+- **Found by that check:** the ES ratio gives 1.08 for a model 30% too low, so it hardly notices. The code divides by the ES of beaten days only. The plan says "what the ES forecasts said to expect", which is
+  2.5% of the sum of all ES forecasts. To settle with the F5 review, before any real run.
+
 ## In progress
-- Head, in the background in WSL lane `check`: `scripts/check_method.py 60 300`. No real data.
 - F4 review: new Opus agent, task ...82ddcd92, lane `r4`. F5 review: new Opus agent, task ...16e4e510, lane `r5`. They change nothing in the repo.
 
 ## Next
