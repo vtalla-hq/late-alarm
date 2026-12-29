@@ -168,10 +168,12 @@ source = { editable = "." }
 dependencies = [
     { name = "cvxpy" },
     { name = "duckdb" },
+    { name = "joblib" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "scikit-learn" },
     { name = "scipy" },
+    { name = "threadpoolctl" },
 ]
 
 [package.dev-dependencies]
@@ -184,10 +186,12 @@ dev = [
 requires-dist = [
     { name = "cvxpy", specifier = "==1.10.0" },
     { name = "duckdb", specifier = "==2.0.1" },
+    { name = "joblib", specifier = "==1.6.0" },
     { name = "numpy", specifier = "==2.5.5" },
     { name = "pandas", specifier = "==3.1.2" },
     { name = "scikit-learn", specifier = "==1.10.0" },
     { name = "scipy", specifier = "==1.18.1" },
+    { name = "threadpoolctl", specifier = "==3.8.0" },
 ]
 
 [package.metadata.requires-dev]

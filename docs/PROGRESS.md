@@ -27,12 +27,15 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   4e-16. No values are in git.
 - F2 core pushed (e094292 to ca40bf0). References, 19 broken-on-purpose checks and speed are in `docs/PRICING.md`. The head read all of it; review by a new Opus agent still to come.
 
+- F4 models and F5 judging, written by two Opus agents that a usage limit stopped before they could commit or report. On December 29, 2026 the head ran every test file in WSL: 596 passed, 2 skipped (they need
+  QuantLib). **Neither part is reviewed yet**, their broken-on-purpose checks were never reported, and `scripts/check_method.py` has no saved result. Nothing has run on real data.
+
 ## In progress
-- F4 models: Opus agent, task ...69f575b4, owns `src/late_alarm/models.py`, `tests/test_models.py`, `tests/test_lookahead.py`, lane `f4`. Simulated markets only.
-- F5 judging: Opus agent, task ...9b704d5c, owns `judge.py`, `__main__.py`, `tests/test_judge.py`, `tests/test_known_answer.py`, `scripts/check_method.py`, `results/`, lane `f5`. Simulated markets only.
+- Head: `scripts/check_method.py` in the background, and a full-length run on a simulated market.
+- Reviews of F2, F4 and F5 by new Opus agents.
 
 ## Next
-- When a slot is free: F2 review by a new Opus agent, then F4 and F5 reviews by new Opus agents, second reviews by Neon.
+- Fix what the reviews find, re-check, then second reviews by Neon.
 - F3 profit explained (Neon).
 - Then the head makes the first real run and logs its commit.
 - F6, F7 (R, must not read the Python models), site, P1.
