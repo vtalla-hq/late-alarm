@@ -172,4 +172,14 @@ higher ES, so the test in H7 is against smallest variance. If equal weights win 
 
 ## Amendments
 
-None.
+No model, profit or shock rule had run on real market data when these were made: only the loader had, to check its table of dates, yields and returns. The rules above stay as they were written.
+
+1. **December 29, 2026, the ES measure.** "What the ES forecasts said to expect" can be read two ways. We now fix it: the total loss on days that beat the 97.5% VaR, divided by 2.5% of
+   the sum of the ES forecasts over all forecast days. Reason: the other reading, dividing by the ES of the beaten days only, gave 1.07 to 1.10 in simulated markets for a model set
+   30% too low, so it hardly notices. This one gave 2.66 to 2.97, and 0.95 to 1.08 for the true model.
+2. **December 29, 2026, the sign-flip test.** Every pattern of signs is counted exactly instead of drawing 10,000 random ones. Reason: with random flips, the verdict near p = 0.01 depended on the seed in 11 of 1,500
+   made-up cases. The test and its limit stay the same. With 7 turns or fewer p can't go below 0.0156, so the smallest possible p is shown beside every result.
+3. **December 29, 2026, 50,000 random draws instead of 5,000** for VC, EWMA, GARCH and MC, same seed. Reason: every day uses the same draws, so their luck doesn't average out. In simulated markets the 5,000 draws of
+   this seed put MC's 99% VaR 5.9% too low on average, more than the 5% that counts as a difference in cost. The seed was not chosen by its result and stays the same.
+4. **December 29, 2026, ML's two VaRs.** They are fitted apart, and in simulated markets the 99% VaR came out below the 97.5% VaR on 10% to 16% of days. A 99% VaR can't be the smaller
+   one, so it is raised to the 97.5% VaR on those days.
