@@ -31,10 +31,12 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   QuantLib). **Neither part is reviewed yet**, their broken-on-purpose checks were never reported, and `scripts/check_method.py` has no saved result. Nothing has run on real data.
 
 - F3 (`explain.py`) and F6 (`portfolio.py`), written by the head while both agent slots were busy. 9 tests pass, one of them a separate linear program that finds the same smallest ES. Not wired into
-  `__main__.py` yet, because that file is under review. **Not reviewed yet.**
+  `__main__.py` yet, because that file is under review. Broken on purpose in 15 ways: 13 caught at once, one changes nothing (holdings are zero on the first day), and one (wrong tail size) showed a
+  weak test, now fixed and caught. **Not reviewed yet.**
+- Full-length simulated run (`python -m late_alarm --simulated`, 9,197 days, commit ea162b8, December 29, 2026): 9 min 15 s on a heavily loaded computer, main process at most 262 MB.
 
 ## In progress
-- Head, in the background in WSL lane `check`: a full-length simulated run, then `scripts/check_method.py 60 300`. No real data.
+- Head, in the background in WSL lane `check`: `scripts/check_method.py 60 300`. No real data.
 - F4 review: new Opus agent, task ...82ddcd92, lane `r4`. F5 review: new Opus agent, task ...16e4e510, lane `r5`. They change nothing in the repo.
 
 ## Next

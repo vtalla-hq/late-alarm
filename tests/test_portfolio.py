@@ -31,9 +31,11 @@ def test_asset_returns_add_up_to_the_book(returns):
         assert book == pytest.approx(_core.pnl_full(par[t - 1], vol[t - 1], days, move)[0], abs=1e-10)
 
 
-def test_smallest_es_matches_a_linear_program(returns, solve):
-    window = returns.to_numpy()[:1000]
+def test_smallest_es_matches_a_linear_program(solve):
+    # Unrelated fat-tailed assets, so the best weights are a real mix and depend on how much of the tail counts
+    window = 0.01 * np.random.default_rng(0).standard_t(3, size=(1000, N)) * [1, 1.1, 1.2, 1.3, 1.4]
     w = solve["smallest ES"](window)
+    assert 0.02 < w.min() and w.max() < 0.38
     # Variables: weights, level, one excess loss per day
     cost = np.r_[np.zeros(N), 1, np.full(1000, 1 / 25)]
     rows = np.hstack([-window, -np.ones((1000, 1)), -np.eye(1000)])
