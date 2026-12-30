@@ -183,3 +183,10 @@ No model, profit or shock rule had run on real market data when these were made:
    this seed put MC's 99% VaR 5.9% too low on average, more than the 5% that counts as a difference in cost. The seed was not chosen by its result and stays the same.
 4. **December 29, 2026, ML's two VaRs.** They are fitted apart, and in simulated markets the 99% VaR came out below the 97.5% VaR on 10% to 16% of days. A 99% VaR can't be the smaller
    one, so it is raised to the 97.5% VaR on those days.
+5. **December 29, 2026, details the plan left open**, written down as the code has them, before any real run. None was chosen by a result.
+   - Shortcut versions are compared with the shortcut version of HS, and scaled to its cost. All others use HS with full repricing.
+   - GARCH's alpha + beta is at most 0.999.
+   - Covariances in VC, MC and GARCH subtract the window's average move. EWMA's doesn't.
+   - The 60 days after any shock are left out of the calm days, also when the shock itself comes too early or too late to be counted. The flag for a turn in the 250 days before works the same way.
+   - The average path of VaR around turns is left out if there are fewer than 5 turns, and published results are rounded to 4 digits, so that daily market data can't be worked back from them.
+   - The ranges in amendment 1 came from a few markets. `scripts/check_method.py` measures the same thing on many.
