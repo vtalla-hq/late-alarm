@@ -20,7 +20,7 @@
     // results/results.json: models["FHS full"].tests.kupiec.p and tests.joint.p
     fhsKupiecP: 0.053,
     fhsJointP: 0.020,
-    // reviewer check on days 1..20 after the 10 turns: share of those 200 days FHS stood >= 80% of needed
+    // results/results.json: worked_out_later["FHS full"].share_of_days_1_to_20_high_enough
     fhsShareDays1To20HighEnoughPct: 43,
     // results/results.json: each_turn_left_out[*].late["FHS full" | "GARCH full"].against_hs.verdict
     leaveOneOutFhsFaster: 10,
@@ -114,7 +114,7 @@
 
   const fmtInt = (n) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(n);
   const fmt1 = (n) => new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
-  const fmt2 = (n) => new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+  const fmt2 = (n) => n.toFixed(2); // rounds like the documents do
   const fmtPct0 = (v) => `${Math.round(v * 100)}%`;
   const fmtPct1 = (v) => `${fmt1(v * 100)}%`;
 
@@ -190,14 +190,20 @@
         ? ` Over all days the two can’t be told apart (FHS averages ${fmt2(fhsAllDaysCost)} per 100, HS ${fmt2(hsAllDaysCost)}, worked out after the results), because FHS holds more when markets are rough.`
         : "";
 
+    const change = (m) => m.worked_out_later?.average_daily_change;
+    const jumpyClause =
+      typeof change(fhs) === "number" && typeof change(hs) === "number"
+        ? ` The price of speed is a jumpier number: it moves ${fmtPct1(change(fhs))} on an average day, against ${fmtPct1(change(hs))}.`
+        : "";
+
     document.getElementById("finding-sub").textContent =
-      `${s.shocks} days counted as shocks; risk stayed up after ${s.turns} of them. On calm days plain historical simulation held ${fmt2(hs.cost)} per 100 of notional against ${fmt2(fhs.cost)} for FHS, because HS’s estimate barely falls when markets calm down.${allDaysClause} Being too low explains most of GARCH (${fmt2(garch.cost)}) and EWMA’s (${fmt2(ewma.cost)}) lead in calm cost over FHS: losses beat them on ${fmtPct1(garch.share_beaten)} and ${fmtPct1(ewma.share_beaten)} of days instead of 1.0%.`;
+      `Calm days: ${fmt2(hs.cost)} per 100 of the book for plain historical simulation (HS), ${fmt2(fhs.cost)} for the filtered version (FHS). HS’s estimate barely falls when markets calm down.${allDaysClause}${jumpyClause}`;
 
     document.getElementById("catchup-intro").textContent =
       `After each of the ${s.turns} turns, we worked out in hindsight the 99% VaR level the first 20 trading days required. “Caught up” is the first day a model touches 80% of that level. Averaged over those ${s.turns} turns, plain historical simulation starts at ${hsBeforePct}% before the shock and reaches only ${hsDay60Pct}% sixty trading days on, never reaching the level those weeks needed.`;
 
     document.getElementById("catchup-footnote").textContent =
-      `Faster models ease back after day 10 to 20 because markets often calm down after those first weeks, which is what they should do. Across the ${s.turns} turns, FHS averaged at least ${fmt1(fhs.late.mean)} days (95% range ${fmt1(fhs.late.range95[0])} to ${fmt1(fhs.late.range95[1])}, median ${fmtInt(fhs.late.median)}, with ${fhsMissed} turn capped at 60); it stood at or above 80% on ${RESULTS_EXTRA.fhsShareDays1To20HighEnoughPct}% of days 1 to 20.`;
+      `Faster models ease back after day 10 to 20 because markets often calm down after those first weeks, which is what they should do. The average line passes 80% early because FHS shot far past it in some turns. Counted turn by turn, it was later: across the ${s.turns} turns FHS averaged at least ${fmt1(fhs.late.mean)} days (95% range ${fmt1(fhs.late.range95[0])} to ${fmt1(fhs.late.range95[1])}, median ${fmtInt(fhs.late.median)}, with ${fhsMissed} turn capped at 60); it stood at or above 80% on ${RESULTS_EXTRA.fhsShareDays1To20HighEnoughPct}% of days 1 to 20.`;
 
     document.getElementById("models-table-caption").textContent =
       `Headline results across ${s.turns} market turns and ${fmtInt(s.calm_days)} calm days (out of ${fmtInt(s.forecast_days)} forecast days, ${firstYear} to ${endYear}). In made-up markets, the 95% calm-cost ranges held the truth only ${RESULTS_EXTRA.simCostCoverageLowPct}% to ${RESULTS_EXTRA.simCostCoverageHighPct}% of the time.`;
@@ -289,7 +295,7 @@
         .join(", ");
       const p = document.createElement("p");
       p.textContent =
-        `Scaled in hindsight so losses beat each model on exactly 1.0% of days, calm cost would be: ${listStr}. Being too low explains most of EWMA and GARCH’s raw cost lead over FHS.`;
+        `Scaled in hindsight so losses beat each model on 1% of days, calm cost would be: ${listStr}. Being too low explains most of EWMA and GARCH’s raw cost lead over FHS.`;
       box.append(h4, p);
       grid.appendChild(box);
     }
@@ -324,7 +330,7 @@
     const fhsTripped = fhsCross !== null && day >= fhsCross;
     latchFhs.dataset.state = fhsTripped ? "tripped" : "silent";
     if (fhsTripped) {
-      latchFhsText.textContent = `${fmtPct0(fhsVal)} of needed (crossed 80% on day ${fhsCross})`;
+      latchFhsText.textContent = `${fmtPct0(fhsVal)} of needed (average line passes 80% on day ${fhsCross})`;
     } else {
       latchFhsText.textContent = `${fmtPct0(fhsVal)} of needed (below 80%)`;
     }
@@ -961,20 +967,20 @@
 
     // Non-colliding label offsets verified across 360, 390, 768, 1440 px
     const labelOffsets = {
-      "FHS full":   { dx: 12,  dy: 4,  anchor: "start",  tag: "FHS (1.2%)" },
-      "GARCH full": { dx: 12,  dy: 4,  anchor: "start",  tag: "GARCH (2.3%)" },
-      "EWMA full":  { dx: 12,  dy: 4,  anchor: "start",  tag: "EWMA (2.5%)" },
-      "ML full":    { dx: 12,  dy: 4,  anchor: "start",  tag: "ML (1.9%)" },
+      "FHS full":   { dx: 18,  dy: -8,  anchor: "start",  tag: "FHS (1.2%)" },
+      "GARCH full": { dx: 12,  dy: -8,  anchor: "start",  tag: "GARCH (2.3%)" },
+      "EWMA full":  { dx: 12,  dy: -8,  anchor: "start",  tag: "EWMA (2.5%)" },
+      "ML full":    { dx: 12,  dy: -8,  anchor: "start",  tag: "ML (1.9%)" },
       "VC delta":   { dx: 0,   dy: 22, anchor: "middle", tag: "VC (2.8%)" },
       "MC full":    { dx: -10, dy: 22, anchor: "end",    tag: "MC (1.8%)" },
       "HS full":    { dx: 10,  dy: 22, anchor: "start",  tag: "HS baseline (1.4%)" }
     };
 
     if (compact) {
-      labelOffsets["GARCH full"] = { dx: 11, dy: 4,  anchor: "start",  tag: "GARCH" };
-      labelOffsets["EWMA full"]  = { dx: 11, dy: 4,  anchor: "start",  tag: "EWMA" };
-      labelOffsets["FHS full"]   = { dx: 12, dy: 4,  anchor: "start",  tag: "FHS" };
-      labelOffsets["ML full"]    = { dx: 12, dy: 4,  anchor: "start",  tag: "ML" };
+      labelOffsets["GARCH full"] = { dx: 11, dy: -8,  anchor: "start",  tag: "GARCH" };
+      labelOffsets["EWMA full"]  = { dx: 11, dy: -8,  anchor: "start",  tag: "EWMA" };
+      labelOffsets["FHS full"]   = { dx: 18, dy: -8,  anchor: "start",  tag: "FHS" };
+      labelOffsets["ML full"]    = { dx: 12, dy: -8,  anchor: "start",  tag: "ML" };
       labelOffsets["VC delta"]   = { dx: 0,  dy: 22, anchor: "middle", tag: "VC" };
       labelOffsets["MC full"]    = { dx: -8, dy: 22, anchor: "end",    tag: "MC" };
       labelOffsets["HS full"]    = { dx: 8,  dy: 22, anchor: "start",  tag: "HS" };

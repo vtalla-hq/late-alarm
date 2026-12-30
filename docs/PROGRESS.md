@@ -76,6 +76,12 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   alpha = beta = 0 and ours found a likelier fit.
 - Drafts of `README.md`, `docs/RESULTS.md` and `docs/OWNER_TASK.md`, written from `results/`. The break suggested in OWNER_TASK (`past = moves[1 : t + 1]`) was tried: the look-ahead test fails, as it should.
 
+- **Review of the real results** (new Opus agent, own code from `HYPOTHESES.md` before opening ours): no blocker. 10,715 of 10,716 fields agree, the largest gap is rounding. Its own HS and FHS forecasts agree on 9 and 8 dates. It asked for
+  fairer wording (the saving is on calm days only, EWMA and GARCH are cheap because they are low, MC's "cheaper" is a coin toss) and six more measures. They are in `later.py`, 17 of 17 breaks caught, listed in `HYPOTHESES.md` as added after the results.
+- **Second real run** at c053589, December 29, 2026, 9 min 28 s, 348 MB: same daily values to the last bit, same results, plus `worked_out_later`.
+- **Site** (Neon agent, 123957b), then text and label fixes by the head. No overflow at 360, 390, 768 and 1440 px, no console errors, no outside requests; the agent measured contrast of at least 6.55:1 and no axe-core violations.
+- **Release scan** of all 125 file versions in the history: no market data rows, no email but Cboe's, one author (the noreply address), gitleaks finds nothing.
+
 ## For the write-up (from the reviews)
 - FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
 - FHS also imagines very large short-yield moves after years near zero.
@@ -85,7 +91,7 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
 
 ## In progress
-- Site in `site/` (Neon agent, only that folder). A new Opus agent is working out the real results again from `HYPOTHESES.md` and the daily values; the README's wording waits for its report.
+- Last review: Neon reads README, RESULTS, DEFEND, OWNER_TASK and the page against `results/`.
 
 ## Next
-- Fix what the review finds. Neon reads the documents against `results/`. Then P1.
+- Fix what it finds. Fresh clone, CI, final report to the coordinator, who makes the repo public and creates the Vercel project.

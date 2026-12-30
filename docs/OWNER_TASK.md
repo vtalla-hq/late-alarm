@@ -34,7 +34,7 @@ Then average over the ten turns: 7, 20, 60, 21, 5, 1, 2, 1, 11 and 2 give **13.0
 
 ## 6. What it cost
 
-On calm days, away from shocks, FHS's VaR averaged **1.29** and historical simulation's **1.81**. 1.29 / 1.81 is 0.71, so FHS held 29% less.
+On calm days, away from shocks, FHS's VaR averaged **1.29** and historical simulation's **1.81**. 1.29 / 1.81 is 0.71, so FHS held 29% less. That is on calm days: over all days the two can't be told apart.
 
 ## 7. The second opinion
 

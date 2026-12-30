@@ -6,8 +6,9 @@ One command makes every number in the first four sections, and the data behind t
 python -m late_alarm
 ```
 
-Run on December 29, 2026 on the code at commit `890e9ce`, on an AMD Ryzen 7 5800X (8 cores), Linux in WSL2, Python 3.13.18. It took 10 min 20 s and 339 MB. Sample: 9,197 market days from January 2, 1990 to October 30, 2026,
-8,196 forecast days from January 3, 1994, 3,389 of them calm. The rules, and every change to them, were pushed before this run (`HYPOTHESES.md`, last amendment at `dd16860`). Its output is in `results/`, unedited.
+Run on December 29, 2026 at commit `c053589`, on an AMD Ryzen 7 5800X (8 cores), Linux in WSL2, Python 3.13.18. It took 9 min 28 s and 348 MB. Sample: 9,197 market days from January 2, 1990 to October 30, 2026,
+8,196 forecast days from January 3, 1994, 3,389 of them calm. The rules, and every change to them, were pushed before this run (`HYPOTHESES.md`, last amendment at `dd16860`).
+Its output is in `results/`, unedited. This is the second real run. The first was at `890e9ce` (output committed at `1d97490`). The second adds only the measures under "Worked out after the results". Everything else came out identical, daily forecasts included.
 
 All options are **model-priced** from past market returns. Amounts are per 100 of notional.
 
@@ -25,6 +26,8 @@ All options are **model-priced** from past market returns. Amounts are per 100 o
 
 "60" means the model didn't catch up within 60 trading days, so means that include it are too low. "Can't tell" isn't "equal". Costs are average 99% VaR on calm days.
 At equal cost, each model is scaled up or down to hold what HS holds in calm times. An ES ratio of 1 is right, and above 1 means expected shortfall was too small. A correct 99% VaR is beaten on 1% of days.
+
+**Monte Carlo's "cheaper" is a coin toss.** Its 99% range ends just below zero. A reviewer drew the range again with 40 other seeds, and only 21 said "cheaper". The other cost verdicts held with all 8 seeds tried.
 
 Beside the headline: "full" prices the whole book again, "shortcut" uses delta and gamma, "delta" is a straight line and a formula. Shortcut versions are compared with the shortcut version of HS.
 
@@ -89,6 +92,30 @@ F: faster than HS by the same rule. S: slower. No letter: can't tell, or HS itse
 - FHS is called faster in every row except turns of 2 times. There are 7 of those, too few for the test to call anything.
 - **EWMA depends on the bar.** 9 days late at 70%, 36 at 80%, 59 at 90%. It reacts at once but stops short of the level.
 - Leaving out one turn at a time: FHS stays faster in all 10 cases. GARCH stays faster in only 2, and in the other 8 the rule says "can't tell".
+
+## Worked out after the results
+
+A reviewer who had seen the results asked for these. They weren't in the plan and decide no verdict. Same command, `worked_out_later` in `results/results.json`.
+
+| Model | Average VaR, calm days | Other days | All days | All days against HS (99% range) | Average daily change | Calm cost if beaten on 1% | Days late if beaten on 1% |
+|---|---|---|---|---|---|---|---|
+| HS full | 1.81 | 2.00 | 1.92 | reference | 2.0% | 2.04 | 57.9 |
+| VC delta | 1.25 | 1.43 | 1.35 | -0.57 (-0.82 to -0.36) | 1.7% | 1.92 | 60.0 |
+| EWMA full | 0.97 | 1.68 | 1.39 | -0.53 (-0.89 to -0.25) | 4.5% | 1.32 | 6.9 |
+| GARCH full | 1.02 | 1.67 | 1.40 | -0.52 (-0.88 to -0.23) | 6.5% | 1.30 | 13.4 |
+| FHS full | 1.29 | 2.15 | 1.79 | -0.13 (-0.46 to +0.15) | 6.6% | 1.37 | 7.7 |
+| MC full | 1.65 | 1.81 | 1.74 | -0.18 (-0.37 to -0.01) | 1.9% | 2.10 | 60.0 |
+| ML full | 1.28 | 1.64 | 1.49 | -0.43 (-0.76 to -0.17) | 13.0% | 1.57 | 10.4 |
+
+- **The faster model isn't cheaper overall.** FHS holds 29% less than HS on calm days, but more on the rest. Over all days the gap is 0.13 less, with a 99% range from 0.46 less to 0.15 more: can't tell.
+- **HS is dear in calm times mainly because it barely falls.** Its average on calm days is 91% of its average on other days. For FHS it is 60%. The memory of crises explains part: FHS holds 36% less than HS on calm days within 500 days after a turn, and
+  still 21% less on the others.
+- **Speed is paid for with a jumpy number.** FHS's VaR moves 6.6% on an average day, HS's 2.0%.
+- **EWMA and GARCH are cheap because they are low.** Multiplied by the one number that makes losses beat each model on 1% of days, they cost about what FHS does. That number is only known in hindsight. EWMA is then as quick as FHS, so EWMA reacts
+  fast enough; its level is the problem.
+- **Reaching the level isn't staying there.** FHS was at 80% of the needed level on 43% of days 1 to 20, HS on none.
+- Without the 60-day cap FHS took 14.5 days on average, with 75 in 2007. HS took 204 to 2,567 days in six turns, and in the other four it hadn't got there by October 2026. By then the shock was long over, so read this as "never", not as a delay.
+- Over all 35 shocks HS caught up within 60 days in 17.
 
 ## Tests of the forecasts
 

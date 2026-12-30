@@ -1,6 +1,6 @@
 {
  "made_from": {
-  "commit": "890e9ce",
+  "commit": "c053589",
   "date": "2026-12-29",
   "machine": "AMD Ryzen 7 5800X 8-Core Processor, Linux, Python 3.13.18",
   "simulated_market": false
@@ -114,7 +114,17 @@
     0.4687,
     0.4684,
     0.4731
-   ]
+   ],
+   "missed_after_all_shocks": 0.5143,
+   "worked_out_later": {
+    "cost_all_days": 1.92,
+    "average_daily_change": 0.01998,
+    "if_beaten_on_1_percent": {
+     "factor": 1.13,
+     "calm_cost": 2.045,
+     "days_late": 57.9
+    }
+   }
   },
   "VC delta": {
    "late": {
@@ -214,7 +224,17 @@
     0.3183,
     0.3178,
     0.3209
-   ]
+   ],
+   "missed_after_all_shocks": 0.8,
+   "worked_out_later": {
+    "cost_all_days": 1.354,
+    "average_daily_change": 0.01737,
+    "if_beaten_on_1_percent": {
+     "factor": 1.542,
+     "calm_cost": 1.921,
+     "days_late": 60.0
+    }
+   }
   },
   "EWMA full": {
    "late": {
@@ -314,7 +334,17 @@
     0.5137,
     0.5024,
     0.496
-   ]
+   ],
+   "missed_after_all_shocks": 0.1429,
+   "worked_out_later": {
+    "cost_all_days": 1.387,
+    "average_daily_change": 0.04453,
+    "if_beaten_on_1_percent": {
+     "factor": 1.359,
+     "calm_cost": 1.32,
+     "days_late": 6.9
+    }
+   }
   },
   "GARCH full": {
    "late": {
@@ -414,7 +444,17 @@
     0.4877,
     0.4642,
     0.4531
-   ]
+   ],
+   "missed_after_all_shocks": 0.05714,
+   "worked_out_later": {
+    "cost_all_days": 1.402,
+    "average_daily_change": 0.06474,
+    "if_beaten_on_1_percent": {
+     "factor": 1.272,
+     "calm_cost": 1.301,
+     "days_late": 13.4
+    }
+   }
   },
   "FHS full": {
    "late": {
@@ -514,7 +554,17 @@
     0.6827,
     0.6373,
     0.6203
-   ]
+   ],
+   "missed_after_all_shocks": 0.02857,
+   "worked_out_later": {
+    "cost_all_days": 1.795,
+    "average_daily_change": 0.06599,
+    "if_beaten_on_1_percent": {
+     "factor": 1.065,
+     "calm_cost": 1.371,
+     "days_late": 7.7
+    }
+   }
   },
   "MC full": {
    "late": {
@@ -614,7 +664,17 @@
     0.3798,
     0.3798,
     0.3843
-   ]
+   ],
+   "missed_after_all_shocks": 0.6,
+   "worked_out_later": {
+    "cost_all_days": 1.741,
+    "average_daily_change": 0.01948,
+    "if_beaten_on_1_percent": {
+     "factor": 1.273,
+     "calm_cost": 2.097,
+     "days_late": 60.0
+    }
+   }
   },
   "ML full": {
    "late": {
@@ -714,7 +774,17 @@
     0.4587,
     0.4731,
     0.4784
-   ]
+   ],
+   "missed_after_all_shocks": 0.1143,
+   "worked_out_later": {
+    "cost_all_days": 1.49,
+    "average_daily_change": 0.1298,
+    "if_beaten_on_1_percent": {
+     "factor": 1.229,
+     "calm_cost": 1.573,
+     "days_late": 10.4
+    }
+   }
   }
  },
  "turns": [

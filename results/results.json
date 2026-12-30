@@ -1,6 +1,6 @@
 {
  "made_from": {
-  "commit": "890e9ce",
+  "commit": "c053589",
   "date": "2026-12-29",
   "machine": "AMD Ryzen 7 5800X 8-Core Processor, Linux, Python 3.13.18",
   "simulated_market": false
@@ -18267,6 +18267,568 @@
    "p": 0.6875,
    "smallest_possible_p": 0.03125,
    "verdict": "can't tell"
+  }
+ },
+ "worked_out_later": {
+  "EWMA delta": {
+   "days_without_a_cap": [
+    329,
+    2543,
+    288,
+    2869,
+    2150,
+    1132,
+    521,
+    52,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.015,
+   "average_var": {
+    "all_days": 1.264,
+    "days_that_are_not_calm": 1.526,
+    "calm_days_within_500_days_of_a_turn": 0.9276,
+    "other_calm_days": 0.868
+   },
+   "all_days_against_hs": {
+    "gap": -0.6553,
+    "range99": [
+     -1.015,
+     -0.3709
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.512,
+    "calm_cost": 1.351,
+    "days_late": 8.0
+   },
+   "average_daily_change": 0.03974
+  },
+  "EWMA full": {
+   "days_without_a_cap": [
+    329,
+    20,
+    133,
+    22,
+    2150,
+    4,
+    518,
+    11,
+    null,
+    5
+   ],
+   "share_of_days_1_to_20_high_enough": 0.075,
+   "share_of_days_1_to_60_high_enough": 0.08,
+   "average_var": {
+    "all_days": 1.387,
+    "days_that_are_not_calm": 1.68,
+    "calm_days_within_500_days_of_a_turn": 1.01,
+    "other_calm_days": 0.9417
+   },
+   "all_days_against_hs": {
+    "gap": -0.5328,
+    "range99": [
+     -0.8906,
+     -0.2451
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.359,
+    "calm_cost": 1.32,
+    "days_late": 6.9
+   },
+   "average_daily_change": 0.04453
+  },
+  "EWMA shortcut": {
+   "days_without_a_cap": [
+    329,
+    2537,
+    134,
+    22,
+    2150,
+    836,
+    519,
+    12,
+    null,
+    5
+   ],
+   "share_of_days_1_to_20_high_enough": 0.015,
+   "share_of_days_1_to_60_high_enough": 0.04333,
+   "average_var": {
+    "all_days": 1.369,
+    "days_that_are_not_calm": 1.653,
+    "calm_days_within_500_days_of_a_turn": 1.004,
+    "other_calm_days": 0.9353
+   },
+   "all_days_against_hs": {
+    "gap": -0.4656,
+    "range99": [
+     -0.7852,
+     -0.2027
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.392,
+    "calm_cost": 1.344,
+    "days_late": 7.4
+   },
+   "average_daily_change": 0.0395
+  },
+  "FHS full": {
+   "days_without_a_cap": [
+    7,
+    20,
+    75,
+    21,
+    5,
+    1,
+    2,
+    1,
+    11,
+    2
+   ],
+   "share_of_days_1_to_20_high_enough": 0.43,
+   "share_of_days_1_to_60_high_enough": 0.37,
+   "average_var": {
+    "all_days": 1.795,
+    "days_that_are_not_calm": 2.152,
+    "calm_days_within_500_days_of_a_turn": 1.397,
+    "other_calm_days": 1.204
+   },
+   "all_days_against_hs": {
+    "gap": -0.1251,
+    "range99": [
+     -0.4569,
+     0.1535
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.065,
+    "calm_cost": 1.371,
+    "days_late": 7.7
+   },
+   "average_daily_change": 0.06599
+  },
+  "FHS shortcut": {
+   "days_without_a_cap": [
+    192,
+    20,
+    86,
+    21,
+    5,
+    1,
+    2,
+    1,
+    11,
+    2
+   ],
+   "share_of_days_1_to_20_high_enough": 0.395,
+   "share_of_days_1_to_60_high_enough": 0.34,
+   "average_var": {
+    "all_days": 1.723,
+    "days_that_are_not_calm": 2.062,
+    "calm_days_within_500_days_of_a_turn": 1.343,
+    "other_calm_days": 1.164
+   },
+   "all_days_against_hs": {
+    "gap": -0.1114,
+    "range99": [
+     -0.4106,
+     0.1439
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.102,
+    "calm_cost": 1.368,
+    "days_late": 8.4
+   },
+   "average_daily_change": 0.06145
+  },
+  "GARCH full": {
+   "days_without_a_cap": [
+    329,
+    20,
+    134,
+    23,
+    8,
+    2,
+    2,
+    1,
+    14,
+    5
+   ],
+   "share_of_days_1_to_20_high_enough": 0.195,
+   "share_of_days_1_to_60_high_enough": 0.1317,
+   "average_var": {
+    "all_days": 1.402,
+    "days_that_are_not_calm": 1.669,
+    "calm_days_within_500_days_of_a_turn": 1.036,
+    "other_calm_days": 1.013
+   },
+   "all_days_against_hs": {
+    "gap": -0.5175,
+    "range99": [
+     -0.8793,
+     -0.2289
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.272,
+    "calm_cost": 1.301,
+    "days_late": 13.4
+   },
+   "average_daily_change": 0.06474
+  },
+  "GARCH shortcut": {
+   "days_without_a_cap": [
+    329,
+    20,
+    134,
+    23,
+    2147,
+    2,
+    2,
+    1,
+    14,
+    5
+   ],
+   "share_of_days_1_to_20_high_enough": 0.165,
+   "share_of_days_1_to_60_high_enough": 0.11,
+   "average_var": {
+    "all_days": 1.382,
+    "days_that_are_not_calm": 1.644,
+    "calm_days_within_500_days_of_a_turn": 1.025,
+    "other_calm_days": 0.9998
+   },
+   "all_days_against_hs": {
+    "gap": -0.4523,
+    "range99": [
+     -0.7804,
+     -0.1865
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.283,
+    "calm_cost": 1.297,
+    "days_late": 13.6
+   },
+   "average_daily_change": 0.06029
+  },
+  "HS full": {
+   "days_without_a_cap": [
+    947,
+    2567,
+    298,
+    null,
+    null,
+    1138,
+    526,
+    204,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.0,
+   "average_var": {
+    "all_days": 1.92,
+    "days_that_are_not_calm": 1.998,
+    "calm_days_within_500_days_of_a_turn": 2.192,
+    "other_calm_days": 1.521
+   },
+   "all_days_against_hs": {
+    "gap": 0.0,
+    "range99": [
+     0.0,
+     0.0
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.13,
+    "calm_cost": 2.045,
+    "days_late": 57.9
+   },
+   "average_daily_change": 0.01998
+  },
+  "HS shortcut": {
+   "days_without_a_cap": [
+    947,
+    2567,
+    298,
+    null,
+    null,
+    1138,
+    528,
+    351,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.0,
+   "average_var": {
+    "all_days": 1.834,
+    "days_that_are_not_calm": 1.919,
+    "calm_days_within_500_days_of_a_turn": 2.051,
+    "other_calm_days": 1.461
+   },
+   "all_days_against_hs": {
+    "gap": 0.0,
+    "range99": [
+     0.0,
+     0.0
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.166,
+    "calm_cost": 1.999,
+    "days_late": 57.9
+   },
+   "average_daily_change": 0.01453
+  },
+  "MC full": {
+   "days_without_a_cap": [
+    748,
+    2762,
+    308,
+    null,
+    null,
+    1209,
+    645,
+    356,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.0,
+   "average_var": {
+    "all_days": 1.741,
+    "days_that_are_not_calm": 1.806,
+    "calm_days_within_500_days_of_a_turn": 1.837,
+    "other_calm_days": 1.506
+   },
+   "all_days_against_hs": {
+    "gap": -0.1788,
+    "range99": [
+     -0.3666,
+     -0.01078
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.273,
+    "calm_cost": 2.097,
+    "days_late": 60.0
+   },
+   "average_daily_change": 0.01948
+  },
+  "MC shortcut": {
+   "days_without_a_cap": [
+    935,
+    2833,
+    308,
+    null,
+    null,
+    1222,
+    721,
+    356,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.0,
+   "average_var": {
+    "all_days": 1.691,
+    "days_that_are_not_calm": 1.763,
+    "calm_days_within_500_days_of_a_turn": 1.761,
+    "other_calm_days": 1.458
+   },
+   "all_days_against_hs": {
+    "gap": -0.1433,
+    "range99": [
+     -0.3149,
+     0.01167
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.291,
+    "calm_cost": 2.05,
+    "days_late": 60.0
+   },
+   "average_daily_change": 0.0146
+  },
+  "ML full": {
+   "days_without_a_cap": [
+    172,
+    301,
+    3,
+    31,
+    2147,
+    1,
+    2,
+    1,
+    null,
+    2
+   ],
+   "share_of_days_1_to_20_high_enough": 0.195,
+   "share_of_days_1_to_60_high_enough": 0.09333,
+   "average_var": {
+    "all_days": 1.49,
+    "days_that_are_not_calm": 1.637,
+    "calm_days_within_500_days_of_a_turn": 1.321,
+    "other_calm_days": 1.249
+   },
+   "all_days_against_hs": {
+    "gap": -0.4299,
+    "range99": [
+     -0.7604,
+     -0.1676
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.229,
+    "calm_cost": 1.573,
+    "days_late": 10.4
+   },
+   "average_daily_change": 0.1298
+  },
+  "ML shortcut": {
+   "days_without_a_cap": [
+    1,
+    301,
+    3,
+    null,
+    2162,
+    1,
+    2,
+    1,
+    null,
+    2
+   ],
+   "share_of_days_1_to_20_high_enough": 0.18,
+   "share_of_days_1_to_60_high_enough": 0.08167,
+   "average_var": {
+    "all_days": 1.433,
+    "days_that_are_not_calm": 1.574,
+    "calm_days_within_500_days_of_a_turn": 1.273,
+    "other_calm_days": 1.201
+   },
+   "all_days_against_hs": {
+    "gap": -0.4015,
+    "range99": [
+     -0.7017,
+     -0.1636
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.252,
+    "calm_cost": 1.543,
+    "days_late": 10.0
+   },
+   "average_daily_change": 0.1219
+  },
+  "VC delta": {
+   "days_without_a_cap": [
+    3087,
+    null,
+    320,
+    null,
+    null,
+    null,
+    null,
+    385,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.0,
+   "average_var": {
+    "all_days": 1.354,
+    "days_that_are_not_calm": 1.429,
+    "calm_days_within_500_days_of_a_turn": 1.37,
+    "other_calm_days": 1.154
+   },
+   "all_days_against_hs": {
+    "gap": -0.5659,
+    "range99": [
+     -0.8219,
+     -0.3603
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.542,
+    "calm_cost": 1.921,
+    "days_late": 60.0
+   },
+   "average_daily_change": 0.01737
+  },
+  "VC full": {
+   "days_without_a_cap": [
+    1010,
+    2912,
+    318,
+    null,
+    null,
+    1334,
+    851,
+    371,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.0,
+   "average_var": {
+    "all_days": 1.53,
+    "days_that_are_not_calm": 1.59,
+    "calm_days_within_500_days_of_a_turn": 1.607,
+    "other_calm_days": 1.325
+   },
+   "all_days_against_hs": {
+    "gap": -0.3891,
+    "range99": [
+     -0.6056,
+     -0.2106
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.44,
+    "calm_cost": 2.083,
+    "days_late": 60.0
+   },
+   "average_daily_change": 0.02136
+  },
+  "VC shortcut": {
+   "days_without_a_cap": [
+    1211,
+    null,
+    318,
+    null,
+    null,
+    1447,
+    null,
+    371,
+    null,
+    null
+   ],
+   "share_of_days_1_to_20_high_enough": 0.0,
+   "share_of_days_1_to_60_high_enough": 0.0,
+   "average_var": {
+    "all_days": 1.497,
+    "days_that_are_not_calm": 1.561,
+    "calm_days_within_500_days_of_a_turn": 1.554,
+    "other_calm_days": 1.294
+   },
+   "all_days_against_hs": {
+    "gap": -0.3373,
+    "range99": [
+     -0.5356,
+     -0.1732
+    ]
+   },
+   "if_beaten_on_1_percent": {
+    "factor": 1.454,
+    "calm_cost": 2.043,
+    "days_late": 60.0
+   },
+   "average_daily_change": 0.01625
   }
  },
  "profit_split": {

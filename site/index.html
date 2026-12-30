@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Late Alarm: When Markets Turn, How Late Is Each Risk Model?</title>
-  <meta name="description" content="In 10 lasting market shocks from 1994 to 2026, plain historical simulation never reached 80% of the level the first 20 days needed within 60 trading days. Filtered historical simulation caught up in at least 13.0 days on average while holding 29% less capital on calm days.">
+  <meta name="description" content="In 10 lasting market shocks from 1994 to 2026, plain historical simulation never reached 80% of the level the first 20 days needed within 60 trading days. Filtered historical simulation caught up in at least 13.0 days on average while holding 29% less on calm days.">
   <meta name="theme-color" content="#F4F5F3">
   <link rel="canonical" href="https://late-alarm.vercel.app">
   <meta property="og:url" content="https://late-alarm.vercel.app">
@@ -27,9 +27,9 @@
         <span class="site-title">Late Alarm</span>
         <span class="sample-scope" id="sample-scope">US markets, 1994 to 2026</span>
       </div>
-      <h1 id="headline">A standard risk model never caught up after a lasting market shock. A faster one did, and held less capital on calm days.</h1>
+      <h1 id="headline">A standard risk model never caught up after a lasting market shock. A faster one did, and held less on calm days.</h1>
       <p class="finding-lead" id="finding-lead">
-        Every evening, a bank estimates how much its holdings could lose on a bad day (value at risk, or VaR). We tested seven risk models on a portfolio of Treasury notes, stocks, and short model-priced index puts across 32 years of US markets. In the 10 shocks where risk stayed high, plain historical simulation never reached the level those weeks needed, even 60 trading days on. Filtered historical simulation caught up in at least 13.0 trading days on average while holding 29% less capital on calm days.
+        Every evening, a bank estimates how much its holdings could lose on a bad day (value at risk, or VaR). We tested seven risk models on a portfolio of Treasury notes, stocks, and short model-priced index puts across 32 years of US markets. In the 10 shocks where risk stayed high, plain historical simulation never reached the level those weeks needed, even 60 trading days on. Filtered historical simulation caught up in at least 13.0 trading days on average while holding 29% less on calm days.
       </p>
       <p class="finding-sub" id="finding-sub">
         Loading numbers from <span translate="no">data.json</span>…
@@ -118,7 +118,7 @@
         <div class="band-head">
           <h2 id="headline-chart-heading">Average days late against calm-time cost</h2>
           <p class="band-intro">
-            Lower is faster; farther left holds less capital on calm days. Bars show 95% bootstrap ranges. Being too low explains most of EWMA and GARCH’s lead in calm cost over FHS: models whose estimates are beaten on over 2% of days (target 1.0%) are drawn as open triangles, not circles.
+            Lower is faster; farther left holds less on calm days. Bars show 95% bootstrap ranges. Being too low explains most of EWMA and GARCH’s lead in calm cost over FHS: models whose estimates are beaten on over 2% of days (target 1.0%) are drawn as open triangles, not circles.
           </p>
         </div>
 
@@ -201,7 +201,7 @@
         <div class="band-head">
           <h2 id="table-heading">All seven models, with every number</h2>
           <p class="band-intro">
-            Full figures from the headline backtest. Each model’s full name and method appears once below. “At equal cost” rescales each model’s forecasts so its calm-time average matches HS before counting days late. FHS passes the count test (Kupiec p = 0.053) but fails the joint independence test (p = 0.020), so even the fastest model is not perfectly calibrated.
+            Full figures from the headline backtest. Each model’s full name and method appears once below. “At equal cost” rescales each model’s forecasts so its calm-time average matches HS before counting days late. FHS passes the count test (Kupiec p = 0.053) but fails the test for clusters of bad days (p = 0.043) and the joint test (p = 0.020), so even the fastest model isn’t right.
           </p>
         </div>
 

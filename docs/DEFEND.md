@@ -96,14 +96,38 @@ We made up markets where the true risk is known. The correct model should pass a
 **19. What is the weakest part?**
 There are few crises. The ranges are too narrow: in simulation a 95% range for one model's cost held the truth only about 70% of the time. The book is one book, its options are model-priced, and trading and funding costs are left out.
 
+## The results
+
+**20. What did you find?**
+In ten shocks where risk stayed high, plain historical simulation never reached 80% of the needed level within 60 days. The filtered version took 13 days on average, with a 95% range of 4 to 25. On calm days it held **1.29** per 100 against **1.81**, 29% less.
+
+**21. So is the filtered version simply better?**
+No. It holds more when markets are rough, and over all days the two can't be told apart. Its number moves 6.6% on an average day against 2.0%, which is hard to run a desk on: limits and margin would jump with it. It also fails two of the three
+forecast tests, because its bad days come in clusters.
+
+**22. Why is the slow model the dear one on calm days?**
+It weighs the last 500 days equally, so its estimate barely falls when markets calm down. That is also why it is slow: one new wild day is 1 in 500.
+
+**23. EWMA is cheaper still. Why not use it?**
+It is too low. Losses beat it on 2.5% of days instead of 1%. Scale it up until that is fixed and it costs about the same as the filtered version. It reacts at once, but a normal curve has too few big losses.
+
+**24. Which predictions were wrong?**
+Three of seven failed. EWMA wasn't clearly faster than plain historical simulation. The faster models weren't dearer on calm days, though we had written that we expected that. And we couldn't tell whether machine learning is later than the filtered version.
+
+**25. How sure are you?**
+Not very, with ten shocks. Dropping any one of them keeps the filtered version faster by our rule. But with only the seven largest, the test can't decide anything. "Can't tell" never means "the same".
+
+**26. Isn't the 60-day rule made to make the slow model look bad?**
+We checked after the fact. At a bar of 70% it still missed 9 of 10. But the ten are picked because risk rose and stayed high, which is where a slow model does worst. Over all 35 shocks it caught up in 17.
+
 ## The build
 
-**20. Why C++?**
+**27. Why C++?**
 Each forecast prices the book up to 50,000 times. Against plain Python, C++ is about 17 to 19 times faster on one thread. Against NumPy written with care it is about the same on one thread. The rest of the gain comes from using four threads. `docs/PRICING.md`
 
-**21. What does "smallest expected shortfall" mean in the portfolio part?**
+**28. What does "smallest expected shortfall" mean in the portfolio part?**
 Choose weights so that the average of the worst 2.5% of past days is as small as possible. Rockafellar and Uryasev showed that this can be written as a problem a standard solver handles exactly. We compare it with smallest variance and with equal weights,
 after costs, on days the choice hadn't seen.
 
-**22. What did you do, and what did the agents do?**
+**29. What did you do, and what did the agents do?**
 Claude Code agents wrote nearly all of it, including the tests and reviews. Say so. Then show that you can work out questions 2, 10 and 13 on paper.
