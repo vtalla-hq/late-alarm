@@ -96,6 +96,6 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
 
 ## Next
-- For the coordinator: make the repo public, create the Vercel project from `site/` (no build step), then check that https://late-alarm.vercel.app and the links on the page open.
+- Vercel project created from `site/`. The address is https://late-alarm-pearl.vercel.app: the shorter name without "-pearl" belongs to someone else.
 - For the owner: `docs/OWNER_TASK.md` and `docs/DEFEND.md`.
 - Not done: Firefox, Safari and screen readers weren't tried. The R check ran on the first real run, whose daily values and results are identical to the published one.
