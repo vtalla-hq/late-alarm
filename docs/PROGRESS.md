@@ -69,6 +69,9 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - `scripts/check_method.py 60 300` on the final judging code (94bec09, December 29, 2026, 8 min 22 s, four processes): all four bars met. Saved in `results/method_check.json`. The true model is 0 or 1 days late in 81% of 902 turns, 1.95 days on
   average. ES ratio 0.99 for the true model and 2.71 for one 30% too low. 95% ranges for one model's cost hold the truth in 68% to 75% of 300 markets, the 99% range of a difference in 89%.
 
+- **First real run**: December 29, 2026, 19:46 local time, commit 890e9ce, by the head, `python -m late_alarm` in WSL lane `real`, 10 min 20 s, 339 MB. All five amendments were pushed before it (the last is dd16860). 35 shocks, 10 of them turns.
+  H3, H4, H5 and H7 held. H1, H2 and H6 failed. The files in `results/` and `site/data.json` are its output, unedited. Daily values are in WSL in `~/late-alarm-r-check/real`, not in git.
+
 ## For the write-up (from the reviews)
 - FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
 - FHS also imagines very large short-yield moves after years near zero.
@@ -76,9 +79,6 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - MC is still 1.3% to 1.6% low with 50,000 draws. ML's typical ES is below its typical 99% VaR, which follows from the plan's rule for its ES.
 - With 7 turns or fewer, H1, H3 and H6 can't hold whatever the data say.
 - C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
-
-## In progress
-- The first real run, by the head, in WSL lane `real`. `scripts/wsl.sh` deletes results in a lane when it copies the tree again, so copy the output out at once and never sync that lane again.
 
 ## Next
 - R check on the real output.
