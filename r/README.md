@@ -11,13 +11,15 @@ Re-implements the backtests and GARCH(1,1) fits from `HYPOTHESES.md` in R withou
 ## How to run
 
 ```sh
-flock /tmp/heavy.lock docker build --memory 2g -t late-alarm-r:local r
-flock /tmp/heavy.lock docker run --rm --cpus 2 --memory 2g \
+docker build --memory 2g -t late-alarm-r:local r
+docker run --rm --cpus 2 --memory 2g \
   -v "$(pwd)/r:/r:ro" late-alarm-r:local Rscript /r/test.R
-flock /tmp/heavy.lock docker run --rm --cpus 2 --memory 2g \
+docker run --rm --cpus 2 --memory 2g \
   -v "$(pwd)/r:/r:ro" -v /path/to/data:/data:ro -v /tmp/r-out:/out \
   late-alarm-r:local Rscript /r/check.R /data /out
 ```
+
+`/path/to/data` is the `daily/` folder that `python -m late_alarm` writes (`market.csv`, `profit.csv`, `forecasts.csv`), with a copy of `results/results.json` in it.
 
 ## Independence
 

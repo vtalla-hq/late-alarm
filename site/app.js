@@ -41,6 +41,15 @@
     "HS full"
   ];
 
+  // The five lines that "Show all 7 models" adds. Colour is shared, so the dash pattern tells them apart.
+  const OTHER_LINES = [
+    ["GARCH full", "none"],
+    ["EWMA full", "7 4"],
+    ["VC delta", "2 3"],
+    ["ML full", "none"],
+    ["MC full", "7 4"]
+  ];
+
   const MODEL_META = {
     "FHS full": {
       short: "FHS",
@@ -149,6 +158,26 @@
     if (sub) sub.textContent = "Data unavailable.";
   }
 
+  function showOtherLinesInLegend() {
+    const legend = document.getElementById("strip-legend");
+    legend.querySelectorAll(".other-line").forEach((el) => el.remove());
+    if (!state.showAllStrip) return;
+    for (const [name, dash] of OTHER_LINES) {
+      const li = document.createElement("li");
+      li.className = "other-line";
+      const sample = svgEl("svg", { width: 28, height: 8, viewBox: "0 0 28 8", "aria-hidden": "true" });
+      sample.appendChild(svgEl("line", {
+        x1: 0, x2: 28, y1: 4, y2: 4, stroke: MODEL_META[name].color, "stroke-width": 2, "stroke-dasharray": dash
+      }));
+      const label = document.createElement("span");
+      label.dataset.line = name; // the text, with the value on the chosen day, is set with the playhead
+      label.className = "tnum";
+      label.textContent = `${MODEL_META[name].short} (${fmtPct0(state.data.models[name].path[state.currentDay + 5])})`;
+      li.append(sample, label);
+      legend.appendChild(li);
+    }
+  }
+
   function populateHeader(data) {
     const s = data.sample;
     const hs = data.models["HS full"];
@@ -203,7 +232,7 @@
       `After each of the ${s.turns} turns, we worked out in hindsight the 99% VaR level the first 20 trading days required. “Caught up” is the first day a model touches 80% of that level. Averaged over those ${s.turns} turns, plain historical simulation starts at ${hsBeforePct}% before the shock and reaches only ${hsDay60Pct}% sixty trading days on, never reaching the level those weeks needed.`;
 
     document.getElementById("catchup-footnote").textContent =
-      `Faster models ease back after day 10 to 20 because markets often calm down after those first weeks, which is what they should do. The average line passes 80% early because FHS shot far past it in some turns. Counted turn by turn, it was later: across the ${s.turns} turns FHS averaged at least ${fmt1(fhs.late.mean)} days (95% range ${fmt1(fhs.late.range95[0])} to ${fmt1(fhs.late.range95[1])}, median ${fmtInt(fhs.late.median)}, with ${fhsMissed} turn capped at 60); it stood at or above 80% on ${RESULTS_EXTRA.fhsShareDays1To20HighEnoughPct}% of days 1 to 20.`;
+      `Faster models ease back after day 10 to 20 because markets often calm down after those first weeks, which is what they should do. The average line passes 80% early because FHS shot far past it in some turns. Counted turn by turn, it was later: across the ${s.turns} turns FHS averaged at least ${fmt1(fhs.late.mean)} days (95% range ${fmt1(fhs.late.range95[0])} to ${fmt1(fhs.late.range95[1])}, median ${fmtInt(fhs.late.median)}, with ${fhsMissed} turn capped at 60); it stood at or above 80% on ${RESULTS_EXTRA.fhsShareDays1To20HighEnoughPct}% of days 1 to 20 (worked out after the results).`;
 
     document.getElementById("models-table-caption").textContent =
       `Headline results across ${s.turns} market turns and ${fmtInt(s.calm_days)} calm days (out of ${fmtInt(s.forecast_days)} forecast days, ${firstYear} to ${endYear}). In made-up markets, the 95% calm-cost ranges held the truth only ${RESULTS_EXTRA.simCostCoverageLowPct}% to ${RESULTS_EXTRA.simCostCoverageHighPct}% of the time.`;
@@ -339,6 +368,10 @@
     const latchHsText = document.getElementById("latch-hs-text");
     latchHs.dataset.state = "silent";
     latchHsText.textContent = `${fmtPct0(hsVal)} of needed (never reached 80%)`;
+
+    document.querySelectorAll("#strip-legend [data-line]").forEach((el) => {
+      el.textContent = `${MODEL_META[el.dataset.line].short} (${fmtPct0(state.data.models[el.dataset.line].path[idx])})`;
+    });
 
     const playhead = document.getElementById("strip-playhead");
     if (playhead && state.stripGeom) {
@@ -518,16 +551,15 @@
       path.map((v, i) => `${xOf(i - 5).toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
 
     if (state.showAllStrip) {
-      const others = ["GARCH full", "EWMA full", "ML full", "MC full", "VC delta"];
-      for (const name of others) {
+      for (const [name, dash] of OTHER_LINES) {
         const meta = MODEL_META[name];
         const path = state.data.models[name].path;
         traceGroup.appendChild(svgEl("polyline", {
           points: toPolylinePoints(path),
           fill: "none",
           stroke: meta.color,
-          "stroke-width": "1.5",
-          "stroke-opacity": "0.62",
+          "stroke-width": "1.75",
+          "stroke-dasharray": dash,
           "stroke-linejoin": "round",
           "stroke-linecap": "round"
         }));
@@ -732,7 +764,7 @@
       ["Missed 60d window", `${missed} of ${turns} turns`],
       ["Calm cost", `${fmt2(m.cost)} per 100 (${fmt2(m.cost_range95[0])} to ${fmt2(m.cost_range95[1])})`],
       ["Late at equal cost", m.late_equal_cost >= 60 ? "60+" : `${fmt1(m.late_equal_cost)} days`],
-      ["Verdict vs. HS", m.speed === null ? "Baseline" : m.speed]
+      ["Verdict vs. HS", m.speed === null ? "Baseline" : m.speed.replace("'", "’")]
     ];
 
     if (typeof m.worked_out_later?.average_daily_change === "number") {
@@ -924,7 +956,7 @@
     }, compact ? "Faster, lower calm cost" : "Faster response, lower calm cost"));
 
     // Layer 1: 95% CI whiskers
-    const whiskerLayer = svgEl("g");
+    const whiskerLayer = svgEl("g", { "pointer-events": "none" });
     for (const key of MODEL_ORDER) {
       const m = state.data.models[key];
       const meta = MODEL_META[key];
@@ -1214,13 +1246,13 @@
         code: "H1",
         held: h.H1,
         claim: "EWMA, GARCH, and FHS each catch up sooner than HS.",
-        outcome: `FHS (at least ${fmt1(fhs.late.mean)} days) and GARCH (${fmt1(garch.late.mean)} days) passed the speed rule, but EWMA (${fmt1(ewma.late.mean)} days) ended in “can’t tell”. Because all three had to pass, H1 failed.`
+        outcome: `FHS (at least ${fmt1(fhs.late.mean)} days) and GARCH (at least ${fmt1(garch.late.mean)} days) passed the speed rule, but EWMA (at least ${fmt1(ewma.late.mean)} days) ended in “can’t tell”. Because all three had to pass, H1 failed.`
       },
       {
         code: "H2",
         held: h.H2,
         claim: "Faster models pay for it with a higher calm-time cost than HS.",
-        outcome: `All three were cheaper on calm days than HS (${fmt2(hs.cost)}): FHS held ${fmt2(fhs.cost)}, GARCH ${fmt2(garch.cost)}, and EWMA ${fmt2(ewma.cost)}. We expected this common view to fail because HS’s estimate barely falls when markets calm down.`
+        outcome: `All three were cheaper on calm days than HS (${fmt2(hs.cost)}): FHS held ${fmt2(fhs.cost)}, GARCH ${fmt2(garch.cost)}, and EWMA ${fmt2(ewma.cost)}. We wrote beforehand that we expected this common view to fail.`
       },
       {
         code: "H3",
@@ -1244,7 +1276,7 @@
         code: "H6",
         held: h.H6,
         claim: "Machine learning trees react later than FHS.",
-        outcome: `ML averaged ${fmt1(ml.late.mean)} days late against at least ${fmt1(fhs.late.mean)} for FHS, but with only ${data.sample.turns} turns the sign-flip test could not separate them (p = ${RESULTS_EXTRA.h6P.toFixed(2)}).`
+        outcome: `ML averaged at least ${fmt1(ml.late.mean)} days late against at least ${fmt1(fhs.late.mean)} for FHS, but with only ${data.sample.turns} turns the sign-flip test could not separate them (p = ${RESULTS_EXTRA.h6P.toFixed(2)}).`
       },
       {
         code: "H7",
@@ -1285,6 +1317,7 @@
 
     document.getElementById("btn-toggle-all").addEventListener("click", (ev) => {
       state.showAllStrip = !state.showAllStrip;
+      showOtherLinesInLegend();
       ev.currentTarget.setAttribute("aria-pressed", String(state.showAllStrip));
       ev.currentTarget.textContent = state.showAllStrip ? "Show FHS and HS only" : "Show all 7 models";
       renderStripChart();

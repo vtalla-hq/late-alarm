@@ -11,7 +11,7 @@ Every evening it sells a 30-day put whose strike sits one 30-day standard deviat
 **2. What is put-call parity?**
 Buy a call and sell a put with the same strike K and day. If the index S ends above K you use the call and pay K. If it ends below, the put's buyer makes you pay K. Either way you end up owning the index and paying K.
 So the pair must cost today what that costs today: **C - P = S - K × exp(-rT)**. Otherwise buying one side and selling the other is free money.
-In the example: 5.120 - 0.325 = **4.795**, and 100 - 95.52 × exp(-0.0398 × 30/365) = **4.795**. It needs no model of how the index moves, which makes it a good test of the code.
+In the example: 5.120 - 0.325 = **4.795**, and 100 - 95.517 × exp(-0.0398 × 30/365) = **4.795** (with the strike to three decimals). It needs no model of how the index moves, which makes it a good test of the code.
 It holds here because the index includes its dividends.
 
 **3. What does each Greek mean?** The numbers are for the example's put, seen by its owner. The book has sold it, so flip every sign.
@@ -118,7 +118,7 @@ Three of seven failed. EWMA wasn't clearly faster than plain historical simulati
 Not very, with ten shocks. Dropping any one of them keeps the filtered version faster by our rule. But with only the seven largest, the test can't decide anything. "Can't tell" never means "the same".
 
 **26. Isn't the 60-day rule made to make the slow model look bad?**
-We checked after the fact. At a bar of 70% it still missed 9 of 10. But the ten are picked because risk rose and stayed high, which is where a slow model does worst. Over all 35 shocks it caught up in 17.
+The plan already asked for other bars. At 70% it still missed 9 of 10. But the ten are picked because risk rose and stayed high, which is where a slow model does worst. Over all 35 shocks it caught up in 17.
 
 ## The build
 

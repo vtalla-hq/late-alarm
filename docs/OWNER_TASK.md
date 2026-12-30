@@ -9,7 +9,7 @@ returns, with recent days counting most. It uses nothing after that evening.
 
 ## 2. The book
 
-Every evening it has the same shape: 20 each of the 2, 5 and 10-year Treasury notes, 40 of the stock index, and a sold put on 100 of the index. `cpp/pricing.hpp`, function `pnl_full`, says what that book gains or loses if
+Every evening it has the same shape: 20 each of the 2, 5 and 10-year Treasury notes, 40 of the stock index, and a sold, model-priced put on 100 of the index. `cpp/pricing.hpp`, function `pnl_full`, says what that book gains or loses if
 tomorrow brings a given move in stocks, volatility and yields. It prices everything again rather than using a formula for small moves.
 
 ## 3. The forecast
@@ -27,7 +27,7 @@ turn. Code: `find_shocks` and `risk_ratio` in `src/late_alarm/judge.py`.
 1. Over days 1 to 20 the book's usual daily profit or loss was **3.38**.
 2. Over the whole sample, the multiple that is beaten on 1% of days is **2.99**.
 3. So the needed level is 3.38 × 2.99 = **10.1**, and 80% of it is **8.1**.
-4. FHS said 5.3 on day 1, 6.1 on day 10 and 13.2 on day 11. Day 11 is when it passed 8.1: **11 days late**.
+4. (The daily forecasts in steps 4 and 5 are in `daily/forecasts.csv`, which the main command writes on your computer. They aren't in git.) FHS said 5.3 on day 1, 6.1 on day 10 and 13.2 on day 11. Day 11 is when it passed 8.1: **11 days late**.
 5. Historical simulation said 1.8 on day 1 and 3.3 on day 60. It never got there, so it counts as **60**.
 
 Then average over the ten turns: 7, 20, 60, 21, 5, 1, 2, 1, 11 and 2 give **13.0**.

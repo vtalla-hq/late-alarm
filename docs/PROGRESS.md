@@ -84,6 +84,9 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 
 - **Fresh clone** of b64c688 in WSL: `uv sync --locked`, all 11 test files, 672 passed, 2 skipped (they need QuantLib, which CI installs). `scripts/download.py` from an empty folder fetched and verified all 38 files in 14 seconds.
 
+- **Last read** (new Neon agent): it said what the page is about and what it found from one look at the screenshot. 1,404 number checks, no blocker. All nine findings fixed: lines you couldn't tell apart in "Show all 7 models", one hand calculation
+  that needed another decimal, a wrong "after the fact" in DEFEND, missing labels, the lock in the R commands.
+
 ## For the write-up (from the reviews)
 - FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
 - FHS also imagines very large short-yield moves after years near zero.
@@ -92,8 +95,7 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - With 7 turns or fewer, H1, H3 and H6 can't hold whatever the data say.
 - C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
 
-## In progress
-- Last review: Neon reads README, RESULTS, DEFEND, OWNER_TASK and the page against `results/`.
-
 ## Next
-- Fix what it finds. Fresh clone, CI, final report to the coordinator, who makes the repo public and creates the Vercel project.
+- For the coordinator: make the repo public, create the Vercel project from `site/` (no build step), then check that https://late-alarm.vercel.app and the links on the page open.
+- For the owner: `docs/OWNER_TASK.md` and `docs/DEFEND.md`.
+- Not done: Firefox, Safari and screen readers weren't tried. The R check ran on the first real run, whose daily values and results are identical to the published one.

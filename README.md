@@ -51,7 +51,7 @@ Treasury yields, US stock returns --> SQL checks --> one book, rolled every even
 
 ## Run it
 
-Needs [uv](https://docs.astral.sh/uv/) and a C++20 compiler, on Linux or WSL. This runs the tests:
+Needs git, [uv](https://docs.astral.sh/uv/) and a C++20 compiler, on Linux or WSL. In a clone of this repo, this runs the tests:
 
 ```
 uv run pytest
@@ -74,7 +74,7 @@ The first command fetches the data from the US Treasury and the Kenneth French l
 - The options are priced from past stock returns. That hides the extra that real sellers are paid, the higher price of low strikes, and any warning from the options market. We wanted to use VIX, but its [terms](docs/DATA_TERMS.md) don't allow it.
 - One book, one country, no trading or funding costs. "Held" means the size of the model's estimate, not a bank's actual capital.
 - Counting stops at 60 days, so averages that include a miss are too low. "Caught up" is the first day at the level. Filtered historical simulation stood high enough on only 43% of days 1 to 20.
-- The jumpiness, the all-days cost and the scaled costs were worked out after we had seen the results. They decide no verdict.
+- The jumpiness, the all-days cost, the scaled costs and that 43% were worked out after we had seen the results. They decide no verdict.
 - No model passes all three forecast tests. Filtered historical simulation comes closest, but its bad days still come in clusters.
 - The portfolio part found nothing for the clever method: equal weights had the best return for the risk taken.
 - We knew the famous crises when we wrote the rules.

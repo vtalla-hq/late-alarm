@@ -155,7 +155,7 @@
           <div class="post-hoc-panel" id="post-hoc-panel" hidden></div>
 
           <figcaption class="chart-footnote">
-            Calm cost is the average 99% VaR per 100 of notional on calm days. In made-up markets, these 95% calm-cost ranges held the true value only 68% to 75% of the time. Models at 60+ never reached 80% of the first 20 days’ needed level within 60 trading days in any of the 10 turns.
+            Calm cost is the average 99% VaR on calm days, per 100 of the book’s size (its notional). In made-up markets, these 95% calm-cost ranges held the true value only 68% to 75% of the time. Models at 60+ never reached 80% of the first 20 days’ needed level within 60 trading days in any of the 10 turns.
           </figcaption>
         </figure>
       </section>
@@ -253,7 +253,7 @@
           <div class="limit-block">
             <h3>Options are model-priced</h3>
             <p>
-              No real option market quotes are used. Every index put is model-priced with Black-Scholes using volatility estimated from past stock returns. That hides volatility skew, the extra premium option sellers earn, and any early warning the options market gives before a fall.
+              No real option market quotes are used. Every index put is model-priced with Black-Scholes using volatility estimated from past stock returns. That hides skew (the higher price of low strikes), the extra premium option sellers earn, and any early warning the options market gives before a fall.
             </p>
           </div>
           <div class="limit-block">
