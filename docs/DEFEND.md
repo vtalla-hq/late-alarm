@@ -88,7 +88,7 @@ if it takes longer. The needed level looks ahead in time, which is fine for a ju
 A test changes all data from day *t* on and checks that no forecast for day *t* or earlier moves by a single bit, apart from the date itself. A second test breaks each model on purpose, letting it see day *t*, and checks that the first test notices.
 
 **17. Couldn't you have picked rules that gave a nice answer?**
-The rules were committed and pushed before any model saw real data, and git shows the order. Four later changes are dated in `HYPOTHESES.md` with reasons. They were also made before any real result, using simulated markets.
+The rules were committed and pushed before any model saw real data, and git shows the order. Five later changes are dated in `HYPOTHESES.md` with reasons. They were also made before any real result, using simulated markets.
 
 **18. How do you know the judging itself works?**
 We made up markets where the true risk is known. The correct model should pass and a model set 30% too low should be caught. `scripts/check_method.py`

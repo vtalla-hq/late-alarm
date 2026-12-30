@@ -1,0 +1,21 @@
+{
+ "garch": {
+  "fits": 3910,
+  "expected_fits": 3910,
+  "largest_volatility_gap_percent": 34.31932585417377,
+  "fits_with_volatility_over_1_percent_apart": 17,
+  "largest_likelihood_lead_of_ours": 0.006979298262236089,
+  "largest_likelihood_lead_of_r": 2.7355895326763857e-13,
+  "largest_alpha_gap": 0.022343338090293218,
+  "largest_beta_gap": 0.9933409180259933
+ },
+ "tests": {
+  "models": 16,
+  "days_beaten_that_differ": 0,
+  "verdicts": 48,
+  "verdicts_that_differ": 0,
+  "largest_p_gap": 3.58967606859939e-05,
+  "largest_zone_gap": 4.9817541211027994e-05,
+  "largest_es_ratio_gap": 0.00043017896062003125
+ }
+}

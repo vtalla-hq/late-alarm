@@ -72,6 +72,10 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - **First real run**: December 29, 2026, 19:46 local time, commit 890e9ce, by the head, `python -m late_alarm` in WSL lane `real`, 10 min 20 s, 339 MB. All five amendments were pushed before it (the last is dd16860). 35 shocks, 10 of them turns.
   H3, H4, H5 and H7 held. H1, H2 and H6 failed. The files in `results/` and `site/data.json` are its output, unedited. Daily values are in WSL in `~/late-alarm-r-check/real`, not in git.
 
+- **R check on the real output**: `results/r_check.json`. All 48 test verdicts and all counts of beaten days agree. 17 of 3,910 GARCH volatilities are more than 1% apart, all for the option volatility in 2007 to 2010, where R's search stopped at
+  alpha = beta = 0 and ours found a likelier fit.
+- Drafts of `README.md`, `docs/RESULTS.md` and `docs/OWNER_TASK.md`, written from `results/`. The break suggested in OWNER_TASK (`past = moves[1 : t + 1]`) was tried: the look-ahead test fails, as it should.
+
 ## For the write-up (from the reviews)
 - FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
 - FHS also imagines very large short-yield moves after years near zero.
@@ -80,6 +84,8 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - With 7 turns or fewer, H1, H3 and H6 can't hold whatever the data say.
 - C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
 
+## In progress
+- Site in `site/` (Neon agent, only that folder). A new Opus agent is working out the real results again from `HYPOTHESES.md` and the daily values; the README's wording waits for its report.
+
 ## Next
-- R check on the real output.
-- Site, README, RESULTS, OWNER_TASK, P1.
+- Fix what the review finds. Neon reads the documents against `results/`. Then P1.
