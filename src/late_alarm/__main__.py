@@ -69,6 +69,13 @@ def main():
 
     market = data.simulate(judge.SEED, 9197) if simulated else data.load("raw")
     forecasts, profit = models.run(market)
+    # Daily values stay on this computer, for the check in R. The data's terms don't let us pass them on.
+    daily = Path("daily-simulated" if simulated else "daily")
+    daily.mkdir(exist_ok=True)
+    market.to_csv(daily / "market.csv")
+    profit.to_csv(daily / "profit.csv")
+    forecasts.to_csv(daily / "forecasts.csv", index=False)
+
     results = {"made_from": made_from, **judge.judge(market, forecasts, profit["full"])}
     parts = explain.explain(market, profit["full"])
     results["profit_split"] = explain.summarise(parts, profit["full"], after_turns(market.index, results["shocks"]))
@@ -76,12 +83,6 @@ def main():
 
     folder = Path("results-simulated" if simulated else "results")
     write(results, folder)
-    # Daily values stay on this computer, for the check in R. The data's terms don't let us pass them on.
-    daily = Path("daily-simulated" if simulated else "daily")
-    daily.mkdir(exist_ok=True)
-    market.to_csv(daily / "market.csv")
-    profit.to_csv(daily / "profit.csv")
-    forecasts.to_csv(daily / "forecasts.csv", index=False)
     print(judge.model_table(results).to_string(index=False, float_format="%.3g"))
     print({name: "held" if h["held"] else "failed" for name, h in results["hypotheses"].items()})
     print(f"Wrote {folder}/")

@@ -513,21 +513,34 @@ def test_judge_refuses_gaps_and_missing_numbers(simulated):
         judge.judge(market, pd.concat([forecasts, forecasts.iloc[:1]]), profit)
 
 
-def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch):
+@pytest.mark.parametrize("made_up", [True, False])
+def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch, made_up):
     from late_alarm import __main__ as command
 
     market, forecasts, profit = simulated
-    monkeypatch.setattr(command.data, "simulate", lambda seed, days: market)
-    monkeypatch.setattr(command.models, "run", lambda given: (forecasts, pd.DataFrame({"full": profit.iloc[1:]})))
+    # Each source gives its own market, and the models must get the one that was asked for
+    asked, other = ("simulate", "load") if made_up else ("load", "simulate")
+    given_to_source, given_to_models = [], []
+    monkeypatch.setattr(command.data, asked, lambda *given: given_to_source.append(given) or market)
+    monkeypatch.setattr(command.data, other, lambda *given: pytest.fail("the wrong market"))
+
+    def run(given):
+        given_to_models.append(given)
+        return forecasts, pd.DataFrame({"full": profit.iloc[1:]})
+
+    monkeypatch.setattr(command.models, "run", run)
     monkeypatch.setattr(command.portfolio, "compare", lambda given: ({"days": 5}, {"held": True, "found": {}}))
-    monkeypatch.setattr("sys.argv", ["late_alarm", "--simulated"])
+    monkeypatch.setattr("sys.argv", ["late_alarm", "--simulated"] if made_up else ["late_alarm"])
     monkeypatch.setenv("GIT_COMMIT", "abc")
     monkeypatch.chdir(tmp_path)
     command.main()
-    folder = tmp_path / "results-simulated"
+    assert given_to_source == [(judge.SEED, 9197) if made_up else ("raw",)] and given_to_models[0] is market
+    end = "-simulated" if made_up else ""
+    assert {path.name for path in tmp_path.iterdir()} == {f"results{end}", f"daily{end}"}
+    folder = tmp_path / f"results{end}"
     results = json.loads((folder / "results.json").read_text())
     assert results["made_from"]["commit"] == "abc"
-    assert results["made_from"]["simulated_market"] is True
+    assert results["made_from"]["simulated_market"] is made_up
     assert results["sample"]["data_end"] == str(market.index[-1].date())
     assert len(pd.read_csv(folder / "models.csv")) == 16
     assert len(pd.read_csv(folder / "shocks.csv")) == results["sample"]["shocks"]
@@ -538,5 +551,24 @@ def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch)
     assert list(command.after_turns(market.index, results["shocks"])) == list(market.index[days])
     rms = np.sqrt((profit.iloc[days] ** 2).mean())
     assert results["profit_split"]["after_turns"]["profit"] == pytest.approx(rms, rel=1e-3)
-    assert len(pd.read_csv(tmp_path / "daily-simulated" / "forecasts.csv")) == len(forecasts)
+    assert len(pd.read_csv(tmp_path / f"daily{end}" / "forecasts.csv")) == len(forecasts)
     assert command.publishable({"a": [1.23456, math.nan], "b": 2026}) == {"a": [1.235, None], "b": 2026}
+
+
+def test_daily_values_are_saved_before_anything_can_go_wrong(simulated, tmp_path, monkeypatch):
+    from late_alarm import __main__ as command
+
+    market, forecasts, profit = simulated
+    monkeypatch.setattr(command.data, "simulate", lambda seed, days: market)
+    monkeypatch.setattr(command.models, "run", lambda given: (forecasts, pd.DataFrame({"full": profit.iloc[1:]})))
+    monkeypatch.setattr(command.judge, "judge", lambda *given: 1 / 0)
+    monkeypatch.setattr("sys.argv", ["late_alarm", "--simulated"])
+    monkeypatch.setenv("GIT_COMMIT", "abc")
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(ZeroDivisionError):
+        command.main()
+    assert len(pd.read_csv(tmp_path / "daily-simulated" / "forecasts.csv")) == len(forecasts)
+
+
+def test_the_settings_fixed_in_the_plan():
+    assert (judge.SEED, judge.DRAWS) == (20261228, 10_000)

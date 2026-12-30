@@ -59,19 +59,23 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - Simulated run at 0dac518 with 50,000 draws (`python -m late_alarm --simulated`, 9,197 days, December 29, 2026): 8 min 33 s with other work running, 272 MB.
 - CI had failed once by 1.02e-8 against 1e-8: the test fitted GARCH a second time, and the last digits depend on the processor. It now uses the run's own fits.
 
+- **F4 and F5 re-check** (second new Opus agent, on simulated data): no blocker and no wrong number. Its own version of the judging agreed on real model output from two markets, its own GARCH search never beat ours on
+  112 windows, and with 50,000 draws VC, EWMA and GARCH are within 1.3% of the truth on average, MC within 1.6%. 17 of its 45 breaks weren't noticed by the tests. All are now. Daily values are saved right after the
+  models run, so a later crash can't lose a real run. Details the plan left open are written down as amendment 5.
+
 ## For the write-up (from the reviews)
 - FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
 - FHS also imagines very large short-yield moves after years near zero.
 - The put and the notes are rolled every night at no cost, and the 40% limit nearly fixes the weights, so "H7 held" says little.
+- MC is still 1.3% to 1.6% low with 50,000 draws. ML's typical ES is below its typical 99% VaR, which follows from the plan's rule for its ES.
+- With 7 turns or fewer, H1, H3 and H6 can't hold whatever the data say.
 - C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
 
 ## In progress
-- F4 and F5 re-check: new Opus agent, task `late-alarm-f4f5-recheck-1`, lane `r45`.
 - F7: Neon agent, task `late-alarm-f7-r-check`, owns `r/`, works on the simulated output in `~/late-alarm-r-check/simulated` (WSL).
 - `scripts/wsl.sh` deletes results in a lane when it copies the tree again. Make the real run in a lane of its own and copy its output out at once.
 
 ## Next
-- Fix what the reviews find, then second reviews by Neon.
 - Run `scripts/check_method.py` on the final code and save it in `results/`.
 - Then the head makes the first real run and logs its commit.
 - F7 (R, must not read the Python models), site, P1.

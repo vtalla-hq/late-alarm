@@ -78,10 +78,11 @@ def coverage(beaten):
 @pytest.fixture(scope="module")
 def case():
     market = data.simulate(11, N)
-    # Shocks too early or too late to be judged. They still keep the days after them out of the calm ones.
-    market.iloc[N - 62, 0] = 0  # a shock that would keep the next one from starting
-    market.iloc[[960, 1150, N - 45], 0] = -0.15
-    market.iloc[961:981, 0] *= 4  # the first of them is a turn, and the second comes within 250 days of it
+    # Shocks too early or too late to be judged, two of them by a single day. They still keep the days after them out of
+    # the calm ones.
+    market.iloc[N - 62, 0] = 0  # a shock that would keep the last one from starting
+    market.iloc[[940, FIRST, 1150, N - 60], 0] = -0.15
+    market.iloc[941:961, 0] *= 4  # the first of them is a turn, and the third comes within 250 days of it
     r = 100 * market["ret"]
     profit = 0.4 * r - 0.03 * r.clip(upper=0) ** 2 + 0.02
     loss = -profit
@@ -91,7 +92,9 @@ def case():
     shapes = {"HS": slow, "VC": 0.8 * slow, "EWMA": quick, "GARCH": 0.9 * quick, "FHS": 1.1 * quick}
     shapes |= {"MC": 1.2 * slow, "ML": middle}
     version = {"full": 1.0, "shortcut": 0.93, "delta": 0.85}
-    var = {name: shapes[name.split()[0]] * version[name.split()[1]] for name in NAMES}
+    # The shortcut isn't a fixed share of full repricing, so H5 changes with the turns it is worked out on
+    extra = {"full": 0.0, "shortcut": 0.05, "delta": 0.0}
+    var = {name: shapes[name.split()[0]] * version[name.split()[1]] + extra[name.split()[1]] for name in NAMES}
     # The 97.5% VaR and the ES aren't fixed shares of the 99% VaR, so mixing them up shows
     var975 = {name: 0.7 * v + 0.05 for name, v in var.items()}
     es = {name: 0.95 * v + 0.10 for name, v in var.items()}
@@ -142,16 +145,24 @@ def scaled(case, mine, name):
     return v * hs[mine["calm"]].mean() / v[mine["calm"]].mean()
 
 
+def range_of_mean(values):
+    """Turns drawn again with replacement: the same 300 sets of turns for every model."""
+    drawn = np.random.default_rng(20261228).integers(len(values), size=(300, len(values)))
+    return np.quantile([np.mean([values[i] for i in turns]) for turns in drawn], [0.025, 0.975])
+
+
 def check_late_table(table, var, need, turns, share=0.8):
     for name in NAMES:
         days = [late(var[name][t:], need[t], share) for t in turns]
         row = table[name]
         assert row["each"] == days
         assert row["mean"] == pytest.approx(np.mean(days)) and row["median"] == np.median(days)
+        assert row["range95"] == pytest.approx(range_of_mean(days))
         assert row["stuck"] == np.mean([max(var[name][t : t + 61]) < share * need[t] for t in turns])
         if name != reference(name):
             gaps = [d - late(var[reference(name)][t:], need[t], share) for d, t in zip(days, turns, strict=True)]
             against, p = row["against_hs"], flips(gaps)
+            assert against["range95"] == pytest.approx(range_of_mean(gaps))
             assert against["p"] == pytest.approx(p)
             assert against["smallest_possible_p"] == pytest.approx(flips([abs(g) for g in gaps]))
             assert against["verdict"] == spoken(np.mean(gaps), p <= 0.01, 3, "slower", "faster")
@@ -160,7 +171,7 @@ def check_late_table(table, var, need, turns, share=0.8):
 def test_sample_and_shocks(case, mine):
     result = case["result"]
     assert 8 <= len(mine["turns"]) <= 18 and len(mine["judged"]) > len(mine["turns"])
-    assert {960, N - 45} <= set(mine["found"]) - set(mine["judged"])
+    assert {940, FIRST, N - 60} <= set(mine["found"]) - set(mine["judged"])
     assert 1150 in mine["judged"]
     sample = result["sample"]
     assert (sample["shocks"], sample["turns"]) == (len(mine["judged"]), len(mine["turns"]))
@@ -206,6 +217,14 @@ def test_each_turn_left_out(case, mine):
         for var, key in ((case["var"], "late"), (equal, "late_equal_cost")):
             for name in ("FHS full", "HS shortcut"):
                 assert left[key][name]["each"] == [late(var[name][u:], mine["need"][u]) for u in others]
+        found = {name: h["found"] for name, h in left["hypotheses"].items()}
+        assert found["H1"]["EWMA full"] == left["late"]["EWMA full"]["against_hs"]["verdict"]
+        assert found["H3"] == left["late_equal_cost"]["FHS full"]["against_hs"] != left["late"]["FHS full"]["against_hs"]
+        after = [day for u in others for day in range(u + 1, u + 21)]
+        change = case["var"]["FHS shortcut"][after].sum() / case["var"]["FHS full"][after].sum() - 1
+        assert found["H5"] == pytest.approx(change, rel=1e-12)
+        gaps = np.subtract(left["late"]["ML full"]["each"], left["late"]["FHS full"]["each"])
+        assert found["H6"]["gap"] == pytest.approx(gaps.mean())
 
 
 def test_costs_tests_and_zones(case, mine):
@@ -230,6 +249,22 @@ def test_costs_tests_and_zones(case, mine):
         assert row["days_beaten_after_turns"] == sum(-p[u] > v[u] for u in after)
         path = [np.mean([v[t + d] / mine["need"][t] for t in mine["turns"]]) for d in range(-5, 61)]
         assert row["share_of_needed_days_-5_to_60"] == pytest.approx(path)
+
+
+def test_the_table_shows_each_number_in_its_own_column(case):
+    table = judge.model_table(case["result"]).set_index("model")
+    assert set(table.index[:7]) == set(judge.HEADLINE) == set(table.index[table["headline"]])
+    for name, m in case["result"]["models"].items():
+        tests, cost, plain, equal = m["tests"], m["cost"], m["late"], m["late_equal_cost"]
+        numbers = [plain["mean"], *plain["range95"], plain["median"], plain["stuck"], equal["mean"]]
+        numbers += [cost["calm_cost"], *cost["range95"]["calm_cost"], tests["share_beaten"]]
+        numbers += [tests[test]["p"] for test in ("kupiec", "independence", "joint")]
+        numbers += [tests["basel"][zone] for zone in ("green", "amber", "red")] + [tests["es_ratio"]]
+        assert list(table.loc[name].iloc[1:18]) == numbers
+        if name != reference(name):
+            compared = [plain["against_hs"], equal["against_hs"], cost["calm_cost_against_hs"]]
+            assert list(table.loc[name].iloc[18:]) == [c["verdict"] for c in compared]
+    assert (table["speed_against_hs"] != table["speed_equal_cost"]).any()  # or a mix-up wouldn't show
 
 
 def test_ranges_are_those_of_the_days_drawn(case, mine):

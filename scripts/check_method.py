@@ -51,7 +51,7 @@ def true_risk(market, seed, first, draws):
 def events(market, profit, first):
     """Turns, needed levels and calm days, exactly as judge() finds them."""
     shocks = judge.find_shocks(market["ret"].to_numpy())
-    turns = [t for t in shocks if first <= t < len(market) - 60 and judge.risk_ratio(profit, t) >= 1.5]
+    turns = [t for t in shocks if first < t < len(market) - 60 and judge.risk_ratio(profit, t) >= 1.5]
     s = judge.yardstick(profit, first)
     c = judge.yardstick_multiple(profit, s)
     return turns, {t: judge.needed_level(profit, c, t) for t in turns}, judge.calm_days(s, shocks)
@@ -153,8 +153,8 @@ def summarise_true_model(rows):
             "middle_80_percent": judge.quantile_range(distance, 0.8),
         },
         "passes": {
-            # 5% is the stated rate. Two standard errors either side allow for the number of markets
-            "tests reject the true model at about 5%": all(
+            # 5% is the stated rate. Two standard errors above it allow for the number of markets
+            "tests reject the true model no more than about 5% of the time": all(
                 r["share"] <= 0.05 + 2 * np.sqrt(0.05 * 0.95 / len(rows)) for r in rejected["true"].values()
             ),
             "Kupiec catches 30% too low in every market": rejected["too_low"]["kupiec"]["share"] == 1,

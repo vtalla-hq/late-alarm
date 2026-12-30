@@ -72,12 +72,30 @@ def test_the_two_equal_models_are_compared_with_each_other(check_method, monkeyp
     found = check_method.check_rules(1)
     market = data.simulate(1, 5000)
     profit = check_method.book_profit(market)
-    turns, needed, _ = check_method.events(market, profit, check_method.FIRST)
+    turns, needed, calm = check_method.events(market, profit, check_method.FIRST)
     var = check_method.stand_ins(profit, 1)
     late = {name: np.array([judge.days_late(v, needed[t], t)[0] for t in turns]) for name, v in var.items()}
     assert found["equal"]["gap"] == (late["half A"] - late["half B"]).mean()
     assert found["ewma"]["gap"] == (late["EWMA"] - late["HS"]).mean()
     assert len({late[name].mean() for name in late}) == 4  # or a mix-up wouldn't show
+
+    first = check_method.FIRST
+    cost = {name: v[first:][calm[first:]].mean() for name, v in var.items()}
+    assert found["cost"]["HS"] == pytest.approx(cost["HS"]) and found["cost"]["EWMA"] == pytest.approx(cost["EWMA"])
+    gap = cost["half A"] - cost["half B"]
+    assert found["equal_cost"]["gap_share"] == pytest.approx(gap / cost["half B"], rel=1e-9)
+    is_calm = calm[first:, None].astype(float)
+    for name in ("HS", "EWMA"):  # each on its own: the drawn days are the same
+        draws = judge.bootstrap_ratios(np.where(is_calm, var[name][first:, None], 0), is_calm)
+        assert found["range95"][name] == pytest.approx(judge.quantile_range(draws, 0.95))
+
+
+def test_a_shock_on_the_first_forecast_day_does_not_count(check_method):
+    market = data.simulate(1, 5000)
+    profit = check_method.book_profit(market)
+    turns = check_method.events(market, profit, check_method.FIRST)[0]
+    assert check_method.events(market, profit, turns[0] - 1)[0] == turns
+    assert check_method.events(market, profit, turns[0])[0] == turns[1:]
 
 
 def test_the_bars_can_be_missed(check_method, result):

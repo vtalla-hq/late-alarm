@@ -378,10 +378,11 @@ def test_ml_matches_the_slow_version(result, t, valuation):
 
 def test_ml_99_is_never_below_97_5():
     rng = np.random.default_rng(1)
-    inputs = rng.uniform(size=(FIRST + REFIT, 10))
-    loss = rng.standard_t(3, size=FIRST + REFIT) * (1 + 3 * inputs[:, 0])
-    today = slice(FIRST, FIRST + REFIT)
-    past = slice(61, FIRST)
+    start = 2500  # late enough to show that it trains on all past days, not on a window
+    inputs = rng.uniform(size=(start + REFIT, 10))
+    loss = rng.standard_t(3, size=start + REFIT) * (1 + 3 * inputs[:, 0])
+    today = slice(start, start + REFIT)
+    past = slice(61, start)
     plain = [
         HistGradientBoostingRegressor(
             loss="quantile", quantile=level, learning_rate=0.05, max_leaf_nodes=8, min_samples_leaf=50, early_stopping=False
@@ -389,7 +390,7 @@ def test_ml_99_is_never_below_97_5():
         for level in (0.99, 0.975)
     ]  # fmt: skip
     assert (plain[0] < plain[1]).any()  # or this test shows nothing
-    var99, var975, _ = models.ml_block(inputs, loss, FIRST).T
+    var99, var975, _ = models.ml_block(inputs, loss, start).T
     assert var975 == pytest.approx(plain[1])
     assert var99 == pytest.approx(np.maximum(*plain))
 
