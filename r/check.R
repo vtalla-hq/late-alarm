@@ -382,7 +382,7 @@ compare_results_json <- function(r_tests, json_path) {
     }
   }
   if (length(verdict_diffs) == 0L) {
-    cat("  Verdict differences (5% level): none (48/48 match).\n")
+    cat(sprintf("  Verdict differences (5%% level): none (%d compared).\n", 3L * sum(matched)))
   } else {
     cat("  Verdict differences (5% level):\n")
     for (line in verdict_diffs) cat("    ", line, "\n", sep = "")
