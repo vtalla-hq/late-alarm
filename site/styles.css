@@ -94,7 +94,7 @@ body {
   position: absolute;
   left: 16px;
   top: -64px;
-  background: var(--c-fhs);
+  background: #1d4ed8;
   color: #ffffff;
   padding: 10px 14px;
   border-radius: var(--radius);
@@ -138,6 +138,10 @@ h1, h2, h3, h4 {
   line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
+  scroll-margin-top: 64px;
+}
+
+section[id] {
   scroll-margin-top: 64px;
 }
 
@@ -619,8 +623,13 @@ p + p {
 }
 
 .chip-model[aria-pressed="false"] {
-  opacity: 0.55;
+  background: transparent;
+  color: var(--ink-muted);
   border-style: dashed;
+}
+
+.chip-model[aria-pressed="false"] .chip-dot {
+  opacity: 0.45;
 }
 
 .chip-model[aria-pressed="true"] {

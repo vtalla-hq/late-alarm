@@ -926,11 +926,13 @@
     svg.appendChild(svgEl("text", {
       x: pad.left,
       y: pad.top - 14,
-      "font-size": "11.5",
+      "font-size": compact ? "10.5" : "11.5",
       "font-family": "var(--font-mono)",
       "font-weight": "600",
       fill: "#E8EEF6"
-    }, `Turn ${iso}${tm ? ` (${tm.riskRatio.toFixed(2)}× risk, needed ${tm.needed.toFixed(2)}/100)` : ""}`));
+    }, compact
+      ? `${iso}${tm ? ` (${tm.riskRatio.toFixed(2)}× risk)` : ""}`
+      : `Turn ${iso}${tm ? ` (${tm.riskRatio.toFixed(2)}× risk, needed ${tm.needed.toFixed(2)}/100)` : ""}`));
 
     // Vertical gridlines
     const xTicks = compact ? [0, 15, 30, 45, 60] : [0, 10, 20, 30, 40, 50, 60];
@@ -957,9 +959,11 @@
       x: pad.left + plotW / 2,
       y: height - 6,
       "text-anchor": "middle",
-      "font-size": "11.5",
+      "font-size": compact ? "10.5" : "11.5",
       fill: "#8FA3BD"
-    }, "Trading days after shock (solid dot = headline catch-up, hollow ring = equal-cost)"));
+    }, compact
+      ? "Days after shock (dot = headline, ring = eq-cost)"
+      : "Trading days after shock (solid dot = headline catch-up, hollow ring = equal-cost)"));
 
     // Per-model latch tracks
     visibleList.forEach((key, i) => {
@@ -1411,13 +1415,13 @@
       x: pad.left,
       y: pad.top - 11,
       "text-anchor": "start",
-      "font-size": "11.5",
+      "font-size": compact ? "10.5" : "11.5",
       "font-family": "var(--font-mono)",
       "font-weight": "600",
       fill: "#E8EEF6"
     }, isEqualMode
-      ? "Days late after equal-cost rescaling to HS (1.81)"
-      : "Mean days late (60+ = never caught up)"));
+      ? (compact ? "Days late at equal cost (HS 1.81)" : "Days late after equal-cost rescaling to HS (1.81)")
+      : (compact ? "Mean days late (60+ = missed)" : "Mean days late (60+ = never caught up)")));
 
     // Layer 1: 95% CI whiskers or equal-cost displacement vectors
     const whiskerLayer = svgEl("g", { "pointer-events": "none" });
@@ -1749,8 +1753,16 @@
       const missed = Math.round(m.late.stuck * turns);
       const tr = document.createElement("tr");
       tr.dataset.model = key;
+      tr.tabIndex = 0;
+      tr.setAttribute("aria-label", `Inspect ${meta.full} in frontier panel`);
       if (state.selectedModel === key) tr.classList.add("is-selected-row");
       tr.addEventListener("click", () => renderScatterDetail(key));
+      tr.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          renderScatterDetail(key);
+        }
+      });
 
       const th = document.createElement("th");
       th.scope = "row";
@@ -1918,7 +1930,7 @@
         code: "H7",
         held: h.H7,
         claim: "Minimising expected shortfall does not beat minimum variance out of sample after costs.",
-        outcome: `Out-of-sample 97.5% daily ES was 0.3745% vs 0.3748% (gap ${RESULTS_EXTRA.h7GapPctPts} percentage points, 95% range ${RESULTS_EXTRA.h7RangePctPts[0]} to +${RESULTS_EXTRA.h7RangePctPts[1]}, including zero).`
+        outcome: `Out-of-sample 97.5% daily ES was 0.3745% vs 0.3748% (gap ${RESULTS_EXTRA.h7GapPctPts} percentage points, 95% range ${RESULTS_EXTRA.h7RangePctPts[0].toFixed(3)} to +${RESULTS_EXTRA.h7RangePctPts[1].toFixed(3)}, including zero).`
       }
     ];
 
