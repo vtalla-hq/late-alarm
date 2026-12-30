@@ -80,7 +80,8 @@ def case():
     market = data.simulate(11, N)
     # Shocks too early or too late to be judged. They still keep the days after them out of the calm ones.
     market.iloc[N - 62, 0] = 0  # a shock that would keep the next one from starting
-    market.iloc[[960, N - 45], 0] = -0.15
+    market.iloc[[960, 1150, N - 45], 0] = -0.15
+    market.iloc[961:981, 0] *= 4  # the first of them is a turn, and the second comes within 250 days of it
     r = 100 * market["ret"]
     profit = 0.4 * r - 0.03 * r.clip(upper=0) ** 2 + 0.02
     loss = -profit
@@ -160,6 +161,7 @@ def test_sample_and_shocks(case, mine):
     result = case["result"]
     assert 8 <= len(mine["turns"]) <= 18 and len(mine["judged"]) > len(mine["turns"])
     assert {960, N - 45} <= set(mine["found"]) - set(mine["judged"])
+    assert 1150 in mine["judged"]
     sample = result["sample"]
     assert (sample["shocks"], sample["turns"]) == (len(mine["judged"]), len(mine["turns"]))
     assert sample["calm_days"] == mine["calm"].sum()

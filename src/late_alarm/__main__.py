@@ -9,9 +9,10 @@ import subprocess
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
-from late_alarm import data, judge, models
+from late_alarm import data, explain, judge, models, portfolio
 
 
 def commit():
@@ -54,6 +55,12 @@ def write(results, folder):
         table.to_csv(folder / f"{name}.csv", index=False, lineterminator="\n")
 
 
+def after_turns(dates, shocks):
+    """Days 1 to 20 after each turn."""
+    turns = dates.get_indexer(pd.to_datetime([shock["date"] for shock in shocks if shock["is_turn"]]))
+    return dates[np.unique(np.add.outer(turns, np.arange(1, 21)))]
+
+
 def main():
     parser = argparse.ArgumentParser(prog="late_alarm", description=__doc__)
     parser.add_argument("--simulated", action="store_true", help="use a made-up market instead of raw/")
@@ -63,10 +70,18 @@ def main():
     market = data.simulate(judge.SEED, 9197) if simulated else data.load("raw")
     forecasts, profit = models.run(market)
     results = {"made_from": made_from, **judge.judge(market, forecasts, profit["full"])}
-    # Job F6 adds the portfolio choice here: results["portfolio"] = ..., and H7 to results["hypotheses"].
+    parts = explain.explain(market, profit["full"])
+    results["profit_split"] = explain.summarise(parts, profit["full"], after_turns(market.index, results["shocks"]))
+    results["portfolio"], results["hypotheses"]["H7"] = portfolio.compare(market)
 
     folder = Path("results-simulated" if simulated else "results")
     write(results, folder)
+    # Daily values stay on this computer, for the check in R. The data's terms don't let us pass them on.
+    daily = Path("daily-simulated" if simulated else "daily")
+    daily.mkdir(exist_ok=True)
+    market.to_csv(daily / "market.csv")
+    profit.to_csv(daily / "profit.csv")
+    forecasts.to_csv(daily / "forecasts.csv", index=False)
     print(judge.model_table(results).to_string(index=False, float_format="%.3g"))
     print({name: "held" if h["held"] else "failed" for name, h in results["hypotheses"].items()})
     print(f"Wrote {folder}/")

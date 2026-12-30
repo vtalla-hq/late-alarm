@@ -49,13 +49,16 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - **Four amendments** in `HYPOTHESES.md`, dated December 29, 2026, committed before any real run. How that was checked: no session's commands ran `python -m late_alarm` without `--simulated`, no copy of the
   tree holds a real `results/` file, and real data was opened only by the loader and the head's check of it.
 
+- Broken on purpose again after those fixes. Judging and method check: 34 of 34 breaks caught. Models: 27 of 31. The four left: three switch off a safeguard (a finite-number check, exact ones on a diagonal, one
+  thread for the matrix library), and one picks the last of the five GARCH climbs instead of the best.
+- `__main__.py` now also writes the profit split, the three portfolios and H7. Daily values go to `daily/`, which git ignores, for the check in R.
+
 ## In progress
-- Broken-on-purpose checks again for F4 and F5, then a fresh re-check of the fixes.
+- Two new Opus reviewers since December 29, 2026: F2, F3 and F6 (task `late-alarm-f2-review-2`, lane `r2`), and the re-check of F4 and F5 (task `late-alarm-f4f5-recheck-1`, lane `r45`).
+- A lead from the interrupted F2 review, confirmed by reading: a NaN volatility move gives a finite, wrong profit. To fix once the reviewer has reported.
 
 ## Next
-- F2, F3 and F6 review by a new Opus agent. The one started on December 29 hit a usage limit and reported nothing.
 - Fix what the reviews find, then second reviews by Neon.
-- Wire F3 and F6 into `__main__.py` (H7 goes into `hypotheses`).
 - Run `scripts/check_method.py` on the final code and save it in `results/`.
 - Then the head makes the first real run and logs its commit.
 - F7 (R, must not read the Python models), site, P1.

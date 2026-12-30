@@ -245,11 +245,18 @@ def rounded_and_mostly_flat():
     return 0.0001 * rng.choice([-1, 0, 1], p=[0.025, 0.95, 0.025], size=1000)
 
 
+def ends_in_a_crash():
+    """Two peaks: the climb from the best grid point alone ends on the lower one."""
+    x = np.log1p(data.simulate(6, 1100)["ret"]).to_numpy()[1:1001].copy()
+    x[-1] = -0.242
+    return x
+
+
 @pytest.mark.parametrize(
     "x",
     [garch_series(0.08, 0.90, 1000, 2), garch_series(0.3, 0.3, 1000, 3), *MOVES[1:1001, [0, 1, 2, 9]].T]
-    + [rounded_and_mostly_flat(), np.eye(1000)[700] * 0.0001],
-    ids=["calm", "jumpy", "index", "vol", "y3m", "y10", "mostly flat", "one move"],
+    + [rounded_and_mostly_flat(), np.eye(1000)[700] * 0.0001, ends_in_a_crash(), garch_series(0.05, 0.949, 1000, 0)],
+    ids=["calm", "jumpy", "index", "vol", "y3m", "y10", "mostly flat", "one move", "crash", "slow to forget"],
 )
 def test_garch_fit_is_at_least_as_good_as_a_grid_search(x):
     alpha, beta = models.fit_garch(x)

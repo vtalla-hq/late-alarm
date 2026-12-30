@@ -519,6 +519,7 @@ def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch)
     market, forecasts, profit = simulated
     monkeypatch.setattr(command.data, "simulate", lambda seed, days: market)
     monkeypatch.setattr(command.models, "run", lambda given: (forecasts, pd.DataFrame({"full": profit.iloc[1:]})))
+    monkeypatch.setattr(command.portfolio, "compare", lambda given: ({"days": 5}, {"held": True, "found": {}}))
     monkeypatch.setattr("sys.argv", ["late_alarm", "--simulated"])
     monkeypatch.setenv("GIT_COMMIT", "abc")
     monkeypatch.chdir(tmp_path)
@@ -530,5 +531,12 @@ def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch)
     assert results["sample"]["data_end"] == str(market.index[-1].date())
     assert len(pd.read_csv(folder / "models.csv")) == 16
     assert len(pd.read_csv(folder / "shocks.csv")) == results["sample"]["shocks"]
-    assert pd.read_csv(folder / "hypotheses.csv")["hypothesis"].tolist() == ["H1", "H2", "H3", "H4", "H5", "H6"]
+    assert pd.read_csv(folder / "hypotheses.csv")["hypothesis"].tolist() == ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]
+    assert results["portfolio"] == {"days": 5}
+    turns = [market.index.get_loc(shock["date"]) for shock in results["shocks"] if shock["is_turn"]]
+    days = sorted({t + k for t in turns for k in range(1, 21)})
+    assert list(command.after_turns(market.index, results["shocks"])) == list(market.index[days])
+    rms = np.sqrt((profit.iloc[days] ** 2).mean())
+    assert results["profit_split"]["after_turns"]["profit"] == pytest.approx(rms, rel=1e-3)
+    assert len(pd.read_csv(tmp_path / "daily-simulated" / "forecasts.csv")) == len(forecasts)
     assert command.publishable({"a": [1.23456, math.nan], "b": 2026}) == {"a": [1.235, None], "b": 2026}

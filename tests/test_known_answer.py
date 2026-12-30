@@ -69,15 +69,15 @@ def test_stand_ins_do_not_see_today(check_method):
 def test_the_two_equal_models_are_compared_with_each_other(check_method, monkeypatch):
     monkeypatch.setattr(check_method, "DAYS", 5000)
     monkeypatch.setattr(judge, "DRAWS", 100)
-    found = check_method.check_rules(2)
-    market = data.simulate(2, 5000)
+    found = check_method.check_rules(1)
+    market = data.simulate(1, 5000)
     profit = check_method.book_profit(market)
     turns, needed, _ = check_method.events(market, profit, check_method.FIRST)
-    var = check_method.stand_ins(profit, 2)
+    var = check_method.stand_ins(profit, 1)
     late = {name: np.array([judge.days_late(v, needed[t], t)[0] for t in turns]) for name, v in var.items()}
     assert found["equal"]["gap"] == (late["half A"] - late["half B"]).mean()
     assert found["ewma"]["gap"] == (late["EWMA"] - late["HS"]).mean()
-    assert found["equal"]["gap"] != found["ewma"]["gap"]
+    assert len({late[name].mean() for name in late}) == 4  # or a mix-up wouldn't show
 
 
 def test_the_bars_can_be_missed(check_method, result):
