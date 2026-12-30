@@ -3,37 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Late Alarm: When Markets Turn, How Late Is Each Risk Model?</title>
-  <meta name="description" content="In 10 lasting market shocks from 1994 to 2026, plain historical simulation never reached 80% of the level the first 20 days needed within 60 trading days. Filtered historical simulation caught up in at least 13.0 days on average while holding 29% less on calm days.">
-  <meta name="theme-color" content="#F4F5F3">
+  <title>Late Alarm — Quantitative Risk &amp; Shock Latency Workbench</title>
+  <meta name="description" content="In 10 lasting US market shocks from 1994 to 2026, plain historical simulation never reached 80% of the level the first 20 days needed within 60 trading days. Filtered historical simulation caught up in at least 13.0 days on average while holding 29% less on calm days.">
+  <meta name="theme-color" content="#090D13">
   <link rel="canonical" href="https://late-alarm-pearl.vercel.app">
   <meta property="og:url" content="https://late-alarm-pearl.vercel.app">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Late Alarm: When Markets Turn, How Late Is Each Risk Model?">
+  <meta property="og:title" content="Late Alarm — Quantitative Risk &amp; Shock Latency Workbench">
   <meta property="og:description" content="In 10 lasting market shocks, plain historical simulation never reached what those weeks needed within 60 trading days. Filtered historical simulation caught up in at least 13.0 days on average and held 29% less on calm days.">
   <meta property="og:image" content="https://late-alarm-pearl.vercel.app/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to workbench</a>
 
-  <main id="main" class="page">
-    <header class="masthead">
-      <div class="masthead-bar">
-        <span class="site-title">Late Alarm</span>
-        <span class="sample-scope" id="sample-scope">US markets, 1994 to 2026</span>
+  <nav class="topbar" aria-label="Primary workbench navigation">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name" translate="no">Late Alarm</span>
+        <span class="brand-sep" aria-hidden="true"></span>
+        <span class="brand-scope mono tnum" id="sample-scope">8,196 forecast days (1994–2026)</span>
       </div>
-      <h1 id="headline">A standard risk model never caught up after a lasting market shock. A faster one did, and held less on calm days.</h1>
-      <p class="finding-lead" id="finding-lead">
-        Every evening, a bank estimates how much its holdings could lose on a bad day (value at risk, or VaR). We tested seven risk models on a portfolio of Treasury notes, stocks, and short model-priced index puts across 32 years of US markets. In the 10 shocks where risk stayed high, plain historical simulation never reached the level those weeks needed, even 60 trading days on. Filtered historical simulation caught up in at least 13.0 trading days on average while holding 29% less on calm days.
-      </p>
-      <p class="finding-sub" id="finding-sub">
-        Loading numbers from <span translate="no">data.json</span>…
-      </p>
+      <div class="nav-links">
+        <a href="#replay">Replay</a>
+        <a href="#frontier">Frontier</a>
+        <a href="#turns">Turns</a>
+        <a href="#telemetry">Models</a>
+        <a href="#architecture">Engine</a>
+        <a href="#hypotheses">Hypotheses</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="workbench">
+    <header class="hero-header">
+      <div class="hero-copy">
+        <h1 id="headline">A standard risk model never caught up after a lasting market shock. A faster one did, and held 29% less on calm days.</h1>
+        <p class="finding-lead" id="finding-lead">
+          Every evening, a bank estimates how much its holdings could lose on a bad day (99% value at risk). Across 32 years of US Treasuries, stocks, and short model-priced index puts, plain historical simulation never reached 80% of the level the first 20 days needed within 60 trading days in any of the 10 lasting shocks. Filtered historical simulation caught up in at least 13.0 trading days on average while holding 29% less on calm days.
+        </p>
+        <p class="finding-sub" id="finding-sub">
+          Loading telemetry from <span translate="no">data.json</span>…
+        </p>
+      </div>
+
+      <dl class="hero-kpis" aria-label="Headline backtest readouts">
+        <div class="kpi-cell">
+          <dt>HS full (500d baseline)</dt>
+          <dd class="kpi-val mono tnum kpi-breach" id="kpi-hs-late">60+ days</dd>
+          <dd class="kpi-meta mono tnum" id="kpi-hs-meta">10/10 missed, calm VaR 1.81</dd>
+        </div>
+        <div class="kpi-cell">
+          <dt>FHS full (GARCH-scaled)</dt>
+          <dd class="kpi-val mono tnum kpi-fhs" id="kpi-fhs-late">≥ 13.0 days</dd>
+          <dd class="kpi-meta mono tnum" id="kpi-fhs-meta">median 6d, 1/10 missed, calm 1.29</dd>
+        </div>
+        <div class="kpi-cell">
+          <dt>Calm VaR vs. daily churn</dt>
+          <dd class="kpi-val mono tnum" id="kpi-gap-val">-29% calm</dd>
+          <dd class="kpi-meta mono tnum" id="kpi-gap-meta">all days 1.79 vs 1.92, move 6.6%/d</dd>
+        </div>
+      </dl>
     </header>
 
     <noscript>
@@ -43,10 +81,10 @@
           Across 8,196 forecast days from January 1994 to October 2026, 35 days counted as shocks and risk stayed up after 10 of them (turns). In those 10 turns, plain historical simulation (500-day equally weighted window) never reached 80% of the level the first 20 days needed within 60 trading days, averaging 36% of that level before the shock and 47% sixty trading days on.
         </p>
         <p>
-          Filtered historical simulation (rescaling past moves to current volatility) caught up in at least 13.0 trading days on average (95% range 4.5 to 24.9, median 6), missing the 60-day window once. On calm days it held 1.29 per 100 of notional against 1.81 for plain historical simulation (29% less), because plain historical simulation’s estimate barely falls when markets calm down. Losses beat FHS on 1.2% of days (passes the count test at p = 0.053, fails the joint test at p = 0.020).
+          Filtered historical simulation (rescaling past moves to current volatility) caught up in at least 13.0 trading days on average (95% range 4.5 to 24.9, median 6), missing the 60-day window once. On calm days it held 1.29 per 100 of notional against 1.81 for plain historical simulation (29% less), because plain historical simulation’s estimate barely falls when markets calm down. Losses beat FHS on 1.2% of days (Kupiec p = 0.053, independence p = 0.043, joint p = 0.020).
         </p>
         <p>
-          Enable JavaScript to view the interactive charts, turn-by-turn breakdown, and full comparison table, or inspect <a href="https://github.com/vtalla-hq/late-alarm/blob/main/docs/RESULTS.md">docs/RESULTS.md on GitHub</a>.
+          Enable JavaScript to run the interactive shock replay console, capital frontier, and sortable telemetry table, or inspect <a href="https://github.com/vtalla-hq/late-alarm/blob/main/docs/RESULTS.md">docs/RESULTS.md on GitHub</a>.
         </p>
       </section>
     </noscript>
@@ -57,167 +95,201 @@
     </div>
 
     <div id="app-content">
-      <!-- 1. Main motion moment: the average turn -->
-      <section class="band" aria-labelledby="catchup-heading">
-        <div class="band-head">
-          <h2 id="catchup-heading">How fast the alarm sounds after a shock</h2>
-          <p class="band-intro" id="catchup-intro">
-            After each of the 10 turns, we calculated in hindsight what 99% VaR level the first 20 trading days required. A model counts as caught up on the first day its estimate touches 80% of that level. Below is the average path over those 10 turns, from 5 trading days before a shock through 60 trading days after.
-          </p>
+      <!-- 1. Hero Interactive Shock Replay Console -->
+      <section id="replay" class="panel console-panel" aria-labelledby="catchup-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="catchup-heading">Shock replay console</h2>
+            <p class="panel-intro" id="catchup-intro">
+              Inspect how each risk model’s 99% VaR reacts from 5 days before a shock through 60 trading days after. Switch between the 10-turn average trajectory and any of the 10 individual crisis turns.
+            </p>
+          </div>
+          <div class="replay-mode-controls">
+            <label for="turn-select" class="sr-only">Select crisis turn or 10-turn average</label>
+            <select id="turn-select" class="select-input mono tnum" aria-label="Crisis turn selector">
+              <option value="avg">10-Turn Average (Day -5 to +60)</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="btn-replay">Replay shock</button>
+          </div>
         </div>
 
-        <figure class="instrument" aria-labelledby="catchup-heading">
-          <div class="instrument-toolbar">
-            <div class="alarm-readouts" aria-live="polite">
-              <div class="alarm-latch" data-model="fhs" data-state="tripped" id="latch-fhs">
-                <span class="latch-lamp" aria-hidden="true"></span>
-                <span>
-                  <span class="latch-name">FHS</span>
-                  <span class="latch-val tnum" id="latch-fhs-text">Crossed 80% on day 2</span>
-                </span>
-              </div>
-              <div class="alarm-latch" data-model="hs" data-state="silent" id="latch-hs">
-                <span class="latch-lamp" aria-hidden="true"></span>
-                <span>
-                  <span class="latch-name">HS</span>
-                  <span class="latch-val tnum" id="latch-hs-text">Never reached 80%</span>
-                </span>
-              </div>
+        <div class="console-strip">
+          <div class="quick-turns" id="quick-turns" role="group" aria-label="Quick crisis turn presets"></div>
+          <div class="model-toggles" id="model-toggles" role="group" aria-label="Toggle visible risk models"></div>
+        </div>
+
+        <div class="console-grid">
+          <div class="scope-column">
+            <div class="scope-well" id="strip-stage">
+              <svg id="strip-svg" class="chart-svg" role="img" aria-label="Risk model response across trading days following a market shock"></svg>
             </div>
 
-            <div class="alarm-controls">
-              <button type="button" class="btn btn-primary" id="btn-replay">Replay shock</button>
-              <button type="button" class="btn btn-ghost" id="btn-toggle-all" aria-pressed="false">Show all 7 models</button>
+            <div class="scrubber-bar">
+              <div class="scrubber-controls">
+                <button type="button" class="btn btn-step mono" id="btn-step-back" aria-label="Step back one trading day">-1d</button>
+                <button type="button" class="btn btn-step mono" id="btn-step-zero" aria-label="Jump to shock day 0">Day 0</button>
+                <button type="button" class="btn btn-step mono" id="btn-step-fwd" aria-label="Step forward one trading day">+1d</button>
+              </div>
+              <label for="day-scrubber" class="sr-only">Inspect trading day</label>
+              <input type="range" id="day-scrubber" class="scrubber-input" min="-5" max="60" step="1" value="60">
+              <output for="day-scrubber" class="scrubber-day mono tnum" id="scrubber-readout">Day +60</output>
             </div>
           </div>
 
-          <ul class="legend" id="strip-legend" aria-label="Average turn chart key">
-            <li><span class="swatch-line" style="background: var(--c-fhs)" aria-hidden="true"></span> Filtered historical simulation (FHS)</li>
-            <li><span class="swatch-line" style="background: var(--c-hs)" aria-hidden="true"></span> Plain historical simulation (HS)</li>
-            <li><span class="swatch-dashed" aria-hidden="true"></span> 80% of what the first 20 days needed</li>
-          </ul>
+          <aside class="telemetry-rail" aria-label="Synchronized model telemetry" aria-live="polite">
+            <div class="rail-head">
+              <span class="rail-title" id="rail-context-title">10-Turn Average</span>
+              <span class="rail-day mono tnum" id="rail-day-badge">Day +60</span>
+            </div>
+            <div class="rail-turn-meta mono tnum" id="rail-turn-meta" hidden></div>
+            <ul class="rail-list" id="rail-list"></ul>
+            <p class="rail-note" id="rail-note"></p>
+          </aside>
+        </div>
 
-          <div class="chart-stage" id="strip-stage">
-            <svg id="strip-svg" class="chart-svg" role="img" aria-label="Average risk model response from 5 days before to 60 days after a market shock"></svg>
-          </div>
-
-          <div class="scrubber-row">
-            <label for="day-scrubber" class="scrubber-label">Inspect trading day</label>
-            <input type="range" id="day-scrubber" class="scrubber-input" min="-5" max="60" step="1" value="60">
-            <span class="scrubber-day tnum" id="scrubber-readout">Day 60</span>
-          </div>
-
-          <figcaption class="chart-footnote" id="catchup-footnote">
-            Faster models ease back after day 10 to 20 because markets often calm down after those first weeks, which is what they should do.
-          </figcaption>
-        </figure>
+        <p class="panel-footnote" id="catchup-footnote">
+          Faster models ease back after day 10 to 20 because markets often calm down after those first weeks.
+        </p>
       </section>
 
-      <!-- 2. Headline chart: days late vs calm cost -->
-      <section class="band" aria-labelledby="headline-chart-heading">
-        <div class="band-head">
-          <h2 id="headline-chart-heading">Average days late against calm-time cost</h2>
-          <p class="band-intro">
-            Lower is faster; farther left holds less on calm days. Bars show 95% bootstrap ranges. Being too low explains most of EWMA and GARCH’s lead in calm cost over FHS: models whose estimates are beaten on over 2% of days (target 1.0%) are drawn as open triangles, not circles.
-          </p>
+      <!-- 2. Lag vs Calm-Time Capital Frontier + Basel/Kupiec Readout -->
+      <section id="frontier" class="panel" aria-labelledby="headline-chart-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="headline-chart-heading">Latency vs. calm-time capital frontier</h2>
+            <p class="panel-intro">
+              Lower catches up faster; farther left holds less capital on calm days. Toggle equal-cost rescaling to match every model’s calm-day average to HS (1.81) before measuring catch-up lag. Models beaten on over 2% of days (target 1.0%) appear as open triangles.
+            </p>
+          </div>
+          <div class="frontier-controls" role="group" aria-label="Frontier display options">
+            <div class="segmented" role="group" aria-label="Latency scale mode">
+              <button type="button" class="seg-btn" id="btn-mode-raw" aria-pressed="true">Raw headline</button>
+              <button type="button" class="seg-btn" id="btn-mode-equal" aria-pressed="false">Equal-cost rescaled</button>
+            </div>
+            <button type="button" class="btn btn-ghost" id="btn-whiskers" aria-pressed="true">95% ranges</button>
+          </div>
         </div>
 
-        <figure class="instrument" aria-labelledby="headline-chart-heading">
-          <ul class="legend" aria-label="Speed versus cost chart key">
-            <li>
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#1B66C2"/></svg>
-              Closer to 1% target, faster (FHS)
-            </li>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="#49545E"/></svg>
-              Closer to 1% target, baseline (HS)
-            </li>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,1.5 12.5,7 7,12.5 1.5,7" fill="#FFFFFF" stroke="#008F76" stroke-width="2.2"/></svg>
-              Beaten 1.8% to 1.9% of days (MC, ML)
-            </li>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,1.5 13,12 1,12" fill="#FFFFFF" stroke="#D1491F" stroke-width="2.2"/></svg>
-              Too low: beaten over 2% of days (GARCH, EWMA, VC)
-            </li>
-          </ul>
+        <ul class="legend" aria-label="Frontier chart marker key">
+          <li>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#3B82F6"/></svg>
+            FHS (1.2% beaten, faster)
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="10" height="10" fill="#94A3B8"/></svg>
+            HS baseline (1.4% beaten)
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,1.5 12.5,7 7,12.5 1.5,7" fill="#090D13" stroke="#06B6D4" stroke-width="2.2"/></svg>
+            1.8%–1.9% beaten (ML, MC)
+          </li>
+          <li>
+            <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><polygon points="7,1.5 13,12 1,12" fill="#090D13" stroke="#F59E0B" stroke-width="2.2"/></svg>
+            Too low: &gt;2% beaten (GARCH, EWMA, VC)
+          </li>
+        </ul>
 
-          <div class="scatter-layout">
-            <div class="chart-stage" id="scatter-stage">
-              <svg id="scatter-svg" class="chart-svg" role="group" aria-label="Scatter plot of average days late against calm-time cost for seven risk models"></svg>
-            </div>
-
-            <div class="scatter-detail" id="scatter-detail" aria-live="polite">
-              <p class="detail-desc">Select, hover, or tab to any model point above for full figures.</p>
-            </div>
+        <div class="frontier-grid">
+          <div class="scope-well" id="scatter-stage">
+            <svg id="scatter-svg" class="chart-svg" role="group" aria-label="Scatter plot of average days late against calm-time cost for seven risk models"></svg>
           </div>
 
-          <div class="post-hoc-panel" id="post-hoc-panel" hidden></div>
-
-          <figcaption class="chart-footnote">
-            Calm cost is the average 99% VaR on calm days, per 100 of the book’s size (its notional). In made-up markets, these 95% calm-cost ranges held the true value only 68% to 75% of the time. Models at 60+ never reached 80% of the first 20 days’ needed level within 60 trading days in any of the 10 turns.
-          </figcaption>
-        </figure>
-      </section>
-
-      <!-- 3. Every turn, not just the average -->
-      <section class="band" aria-labelledby="turns-heading">
-        <div class="band-head">
-          <h2 id="turns-heading">Every turn, not just the average</h2>
-          <p class="band-intro">
-            Ten turns is a small sample, and averages hide individual shocks. Each row shows how many trading days each model took to first touch 80% of the first 20 days’ needed level after that date’s shock. Hatched cells marked 60+ mean the model did not catch up within 60 trading days.
-          </p>
+          <aside class="inspector-panel" id="scatter-detail" aria-live="polite" aria-label="Selected model diagnostics">
+            <p class="detail-desc">Select, hover, or tab to any model point for full Basel and coverage diagnostics.</p>
+          </aside>
         </div>
 
-        <div class="turn-matrix-wrap">
-          <ul class="matrix-legend" aria-label="Turn matrix shading key">
-            <li><span class="cell-swatch" style="background: #dcebfa" aria-hidden="true"></span> 1 to 5 days</li>
-            <li><span class="cell-swatch" style="background: #b8d6f6" aria-hidden="true"></span> 6 to 20 days</li>
-            <li><span class="cell-swatch" style="background: #e6eef7; border-color: #b5c6d8" aria-hidden="true"></span> 21 to 59 days</li>
-            <li><span class="cell-swatch cell-swatch-stuck" aria-hidden="true"></span> 60+ (not within 60 days)</li>
-          </ul>
+        <div class="post-hoc-panel" id="post-hoc-panel" hidden></div>
 
+        <p class="panel-footnote">
+          Calm cost is average 99% VaR on calm days per 100 of notional. In 300 simulated markets, the 95% calm-cost bootstrap ranges held the true value only 68% to 75% of the time, so plotted whiskers understate true uncertainty. Models at 60+ never reached 80% of the first 20 days’ needed level within 60 trading days in any of the 10 turns.
+        </p>
+      </section>
+
+      <!-- 3. Per-Turn Crisis Matrix -->
+      <section id="turns" class="panel" aria-labelledby="turns-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="turns-heading">Per-turn shock matrix (10 lasting crises)</h2>
+            <p class="panel-intro">
+              Ten turns is a thin sample, and averages obscure individual episodes. Click any turn row to load it into the Shock Replay Console above, or click any model column header to highlight its path across all 10 crises.
+            </p>
+          </div>
+          <ul class="matrix-legend" aria-label="Turn matrix latency key">
+            <li><span class="cell-swatch swatch-fast" aria-hidden="true"></span> 1–5d</li>
+            <li><span class="cell-swatch swatch-mid" aria-hidden="true"></span> 6–20d</li>
+            <li><span class="cell-swatch swatch-slow" aria-hidden="true"></span> 21–59d</li>
+            <li><span class="cell-swatch swatch-stuck" aria-hidden="true"></span> 60+ censored</li>
+          </ul>
+        </div>
+
+        <div class="table-scroll">
           <table class="turn-matrix" id="turn-matrix">
             <caption class="sr-only">Trading days each model took to reach 80% of the needed level across all 10 market turns</caption>
             <thead>
-              <tr>
+              <tr id="turn-matrix-head">
                 <th scope="col">Turn date</th>
-                <th scope="col">FHS</th>
-                <th scope="col">GARCH</th>
-                <th scope="col">ML</th>
-                <th scope="col">EWMA</th>
-                <th scope="col">MC</th>
-                <th scope="col">VC</th>
-                <th scope="col">HS</th>
+                <th scope="col" class="num-col">Risk jump</th>
+                <th scope="col"><button type="button" class="col-hl-btn" data-hl-model="FHS full">FHS</button></th>
+                <th scope="col"><button type="button" class="col-hl-btn" data-hl-model="GARCH full">GARCH</button></th>
+                <th scope="col"><button type="button" class="col-hl-btn" data-hl-model="ML full">ML</button></th>
+                <th scope="col"><button type="button" class="col-hl-btn" data-hl-model="EWMA full">EWMA</button></th>
+                <th scope="col"><button type="button" class="col-hl-btn" data-hl-model="MC full">MC</button></th>
+                <th scope="col"><button type="button" class="col-hl-btn" data-hl-model="VC delta">VC</button></th>
+                <th scope="col"><button type="button" class="col-hl-btn" data-hl-model="HS full">HS</button></th>
               </tr>
             </thead>
             <tbody id="turn-matrix-body"></tbody>
           </table>
         </div>
+
+        <p class="panel-footnote">
+          * A bigger single-day fall occurred within the 60 trading days after the initial shock (true for all 10 turns). † Another turn occurred within the 250 trading days before (2018-10-10).
+        </p>
       </section>
 
-      <!-- 4. Full accessible table + model definitions -->
-      <section class="band" aria-labelledby="table-heading">
-        <div class="band-head">
-          <h2 id="table-heading">All seven models, with every number</h2>
-          <p class="band-intro">
-            Full figures from the headline backtest. Each model’s full name and method appears once below. “At equal cost” rescales each model’s forecasts so its calm-time average matches HS before counting days late. FHS passes the count test (Kupiec p = 0.053) but fails the test for clusters of bad days (p = 0.043) and the joint test (p = 0.020), so even the fastest model isn’t right.
-          </p>
+      <!-- 4. Full Model Telemetry Table (Sortable) -->
+      <section id="telemetry" class="panel" aria-labelledby="table-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="table-heading">Full model telemetry &amp; regulatory coverage</h2>
+            <p class="panel-intro">
+              Click any column header to sort, or select a row to inspect that model in the frontier above. No model passes all three regulatory tests (Kupiec, Christoffersen independence, and joint at α = 0.05): FHS passes the count test (p = 0.053) but fails clustering (p = 0.043) and joint coverage (p = 0.020).
+            </p>
+          </div>
         </div>
 
-        <div class="table-panel">
+        <div class="table-scroll">
           <table class="data-table" id="models-table">
-            <caption id="models-table-caption">Headline results across 10 turns and 3,389 calm days (out of 8,196 forecast days). In made-up markets, the 95% calm-cost ranges held the truth only 68% to 75% of the time.</caption>
+            <caption id="models-table-caption">Headline results across 10 turns and 3,389 calm days (out of 8,196 forecast days). In simulated markets, the 95% calm-cost ranges held the truth only 68% to 75% of the time.</caption>
             <thead>
               <tr>
                 <th scope="col">Model</th>
-                <th scope="col" class="num-col">Mean days late (95% range)</th>
-                <th scope="col" class="num-col">Median</th>
-                <th scope="col" class="num-col">Missed 60d</th>
+                <th scope="col" class="num-col" aria-sort="ascending">
+                  <button type="button" class="sort-btn" data-sort="late">Mean days late</button>
+                </th>
+                <th scope="col" class="num-col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort="median">Median</button>
+                </th>
+                <th scope="col" class="num-col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort="missed">Missed 60d</button>
+                </th>
                 <th scope="col">Verdict vs. HS</th>
-                <th scope="col" class="num-col">Calm cost per 100 (95% range)</th>
-                <th scope="col" class="num-col">Late at equal cost</th>
-                <th scope="col" class="num-col">Days beaten (target 1.0%)</th>
+                <th scope="col" class="num-col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort="cost">Calm VaR (95% CI)</button>
+                </th>
+                <th scope="col" class="num-col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort="equal">Equal-cost late</button>
+                </th>
+                <th scope="col" class="num-col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort="beaten">Beaten (1.0% target)</button>
+                </th>
+                <th scope="col" class="num-col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort="es">ES ratio</button>
+                </th>
+                <th scope="col" class="num-col" aria-sort="none">
+                  <button type="button" class="sort-btn" data-sort="red">Basel Red</button>
+                </th>
               </tr>
             </thead>
             <tbody id="models-table-body"></tbody>
@@ -225,86 +297,168 @@
         </div>
       </section>
 
-      <!-- 5. Seven predictions -->
-      <section class="band" aria-labelledby="predictions-heading">
-        <div class="band-head">
-          <h2 id="predictions-heading">Seven predictions written before the run</h2>
-          <p class="band-intro" id="predictions-intro">
-            We wrote and pushed seven predictions and the exact judging rules before running any model on real market data. Three failed and four held.
-          </p>
+      <!-- 5. Under-the-Hood Technical Architecture Strip -->
+      <section id="architecture" class="panel" aria-labelledby="arch-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="arch-heading">Under-the-hood engineering &amp; verification</h2>
+            <p class="panel-intro">
+              Exact benchmark, repricing, and verification measurements recorded from the run in <span translate="no">docs/RESULTS.md</span> and <span translate="no">docs/PRICING.md</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="arch-grid">
+          <article class="arch-card">
+            <div class="arch-head">
+              <h3>C++20 pricing core</h3>
+              <span class="arch-stat mono tnum">47–60× vs Python</span>
+            </div>
+            <p>
+              <span class="code-token" translate="no">late_alarm._core</span> implements Black-Scholes, semi-annual Treasury curve bootstrapping, and dual-number analytic Greeks so sensitivities cannot drift from full repricing.
+            </p>
+            <dl class="arch-facts mono tnum">
+              <div><dt>25k moves (1 thread)</dt><dd>9.24 ms (17–19× Python, ~NumPy 10.29 ms)</dd></div>
+              <div><dt>25k moves (4 threads)</dt><dd>2.87 ms (59.6× median; 8k books in 25.5 s)</dd></div>
+              <div><dt>QuantLib 1.44.1</dt><dd>500 options + curve within 1e-9</dd></div>
+              <div><dt>Fuzzing &amp; TSan</dt><dd>617,536 libFuzzer inputs, 0 races</dd></div>
+            </dl>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-head">
+              <h3>Full repricing vs. delta-gamma</h3>
+              <span class="arch-stat mono tnum">-6.6% shortcut gap</span>
+            </div>
+            <p>
+              Short 30-day puts curve sharply in sell-offs. Approximating P&amp;L with delta and gamma understates post-turn risk and adds 5.3 days to FHS mean catch-up lag.
+            </p>
+            <dl class="arch-facts mono tnum">
+              <div><dt>FHS post-turn VaR</dt><dd>shortcut 6.6% lower (H5 held)</dd></div>
+              <div><dt>FHS mean latency</dt><dd>13.0d full vs 18.3d shortcut (2/10 missed)</dd></div>
+              <div><dt>Max 1-day residual</dt><dd>1.13 per 100 (option bend on large moves)</dd></div>
+              <div><dt>After-turn RMS P&amp;L</dt><dd>1.73 total, 0.14 unexplained</dd></div>
+            </dl>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-head">
+              <h3>Independent R verification</h3>
+              <span class="arch-stat mono tnum">48 / 48 verdicts</span>
+            </div>
+            <p>
+              <span class="code-token" translate="no">r/check.R</span> was implemented from <span class="code-token" translate="no">HYPOTHESES.md</span> alone and checked against Python output via <span class="code-token" translate="no">scripts/compare_r.py</span>.
+            </p>
+            <dl class="arch-facts mono tnum">
+              <div><dt>Coverage verdicts</dt><dd>48 of 48 agree across all 16 models</dd></div>
+              <div><dt>Beaten-day counts</dt><dd>16 of 16 models match exactly</dd></div>
+              <div><dt>GARCH fits checked</dt><dd>3,910 windows (17 differ &gt;1%, 2007–2010)</dd></div>
+              <div><dt>Likelihood check</dt><dd>R never found a higher likelihood fit</dd></div>
+            </dl>
+          </article>
+
+          <article class="arch-card">
+            <div class="arch-head">
+              <h3>Zero-look-ahead &amp; judge audit</h3>
+              <span class="arch-stat mono tnum">81% at 0–1d true</span>
+            </div>
+            <p>
+              <span class="code-token" translate="no">tests/test_lookahead.py</span> mutates all market data from day <em>t</em> onward and verifies earlier forecasts never change; peeking 1 day ahead fails the suite.
+            </p>
+            <dl class="arch-facts mono tnum">
+              <div><dt>Simulated judge run</dt><dd>60–300 markets (check_method.py, 8m 22s)</dd></div>
+              <div><dt>True model latency</dt><dd>1.95d avg, 0–1d in 81% of 902 turns</dd></div>
+              <div><dt>False speed calls</dt><dd>0.3% of 300 equal-model markets</dd></div>
+              <div><dt>95% CI truth rate</dt><dd>68% (EWMA) to 75% (HS) — too narrow</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. Seven Pre-Registered Hypotheses -->
+      <section id="hypotheses" class="panel" aria-labelledby="predictions-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="predictions-heading">Seven pre-registered predictions (H1–H7)</h2>
+            <p class="panel-intro" id="predictions-intro">
+              Written and committed in <span translate="no">HYPOTHESES.md</span> (last amendment <span class="code-token" translate="no">dd16860</span>) before running any risk model on real market data. Three failed and four held.
+            </p>
+          </div>
         </div>
 
         <ol class="pred-list" id="predictions-list"></ol>
       </section>
 
-      <!-- 6. What this can't tell you -->
-      <section class="band" aria-labelledby="limits-heading">
-        <div class="band-head">
-          <h2 id="limits-heading">What this can’t tell you</h2>
+      <!-- 7. Honest Disclosures & Verification Links -->
+      <section id="limits" class="panel" aria-labelledby="limits-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="limits-heading">What this cannot tell you</h2>
+            <p class="panel-intro">
+              Hard methodological boundaries and disclosures for interpreting these results.
+            </p>
+          </div>
         </div>
 
         <div class="limits-grid">
           <div class="limit-block">
             <h3>Ten turns is thin evidence</h3>
             <p>
-              In 300 made-up markets, the 95% calm-cost ranges held the true value only 68% to 75% of the time, so the plotted ranges are too narrow. Leaving out any single turn keeps FHS faster than HS in all 10 cases, while GARCH’s verdict drops to “can’t tell” in 8 of 10 cases.
+              In 300 made-up markets, the 95% calm-cost ranges held the true value only 68% to 75% of the time, so the plotted ranges are too narrow. Leaving out any single turn keeps FHS faster than HS in all 10 cases, while GARCH’s verdict drops to “can’t tell” in 8 of 10 cases. Monte Carlo’s “cheaper” call is a coin toss (21 of 40 seeds).
             </p>
           </div>
           <div class="limit-block">
             <h3>Options are model-priced</h3>
             <p>
-              No real option market quotes are used. Every index put is model-priced with Black-Scholes using volatility estimated from past stock returns. That hides skew (the higher price of low strikes), the extra premium option sellers earn, and any early warning the options market gives before a fall.
+              No real option market quotes or VIX series are used. Every index put is model-priced with Black-Scholes using volatility estimated from past stock returns (0.97 RiskMetrics decay). That hides skew, volatility risk premium, and any early warning the options market gives before a sell-off.
             </p>
           </div>
           <div class="limit-block">
-            <h3>One made-up book</h3>
+            <h3>One hypothetical book</h3>
             <p>
-              The portfolio holds fixed weights of 2-, 5-, and 10-year Treasury notes, a stock index holding, and short 30-day model-priced index puts, rolled every evening with no trading or funding costs. Other books could rank these models differently.
+              The portfolio holds fixed weights of 2-, 5-, and 10-year Treasury notes (+20 each), stock index (+40), and short 30-day model-priced index puts (on 100 of index), rolled every evening with no trading or funding costs. Other books could rank these models differently.
             </p>
           </div>
           <div class="limit-block">
             <h3>Not investment advice</h3>
             <p>
-              These numbers measure how seven standard risk models reacted on historical US rate and equity series. They are not advice on investing, hedging, or setting regulatory capital.
+              These numbers measure how seven standard risk models reacted on historical US rate and equity series from 1994 to 2026. They are not advice on investing, hedging, or setting regulatory capital.
             </p>
           </div>
         </div>
-      </section>
 
-      <!-- 7. How to check it -->
-      <section class="band" aria-labelledby="check-heading">
-        <div class="band-head">
-          <h2 id="check-heading">How to check it</h2>
-          <p class="band-intro">
-            All code, the frozen hypotheses commit, full outputs, and an independent R check of GARCH and coverage tests are in the repository. No raw daily market data is published here.
-          </p>
+        <div class="verify-strip">
+          <h3 class="verify-heading">Inspect source &amp; raw outputs</h3>
+          <ul class="check-list">
+            <li>
+              <span>Full repository, C++20 pricing core, Python models, and R verification</span>
+              <a href="https://github.com/vtalla-hq/late-alarm" translate="no">github.com/vtalla-hq/late-alarm</a>
+            </li>
+            <li>
+              <span>Pre-registered hypotheses and judging rules committed before real runs</span>
+              <a href="https://github.com/vtalla-hq/late-alarm/blob/main/HYPOTHESES.md" translate="no">HYPOTHESES.md</a>
+            </li>
+            <li>
+              <span>Full tables, sensitivity runs, post-run measures, and leave-one-out checks</span>
+              <a href="https://github.com/vtalla-hq/late-alarm/blob/main/docs/RESULTS.md" translate="no">docs/RESULTS.md</a>
+            </li>
+            <li>
+              <span>C++20 pricing core references, QuantLib checks, mutation tests, and speed</span>
+              <a href="https://github.com/vtalla-hq/late-alarm/blob/main/docs/PRICING.md" translate="no">docs/PRICING.md</a>
+            </li>
+            <li>
+              <span>Prior art, existing risk packages, and literature background</span>
+              <a href="https://github.com/vtalla-hq/late-alarm/blob/main/docs/PRIOR_ART.md" translate="no">docs/PRIOR_ART.md</a>
+            </li>
+          </ul>
         </div>
-
-        <ul class="check-list">
-          <li>
-            <span>Full repository, C++ pricing core, Python models, and R check</span>
-            <a href="https://github.com/vtalla-hq/late-alarm">github.com/vtalla-hq/late-alarm</a>
-          </li>
-          <li>
-            <span>Predictions and judging rules pushed before running on market data</span>
-            <a href="https://github.com/vtalla-hq/late-alarm/blob/main/HYPOTHESES.md">HYPOTHESES.md</a>
-          </li>
-          <li>
-            <span>Full tables, sensitivity runs, and leave-one-out checks</span>
-            <a href="https://github.com/vtalla-hq/late-alarm/blob/main/docs/RESULTS.md">docs/RESULTS.md</a>
-          </li>
-          <li>
-            <span>Prior art, existing risk packages, and background</span>
-            <a href="https://github.com/vtalla-hq/late-alarm/blob/main/docs/PRIOR_ART.md">docs/PRIOR_ART.md</a>
-          </li>
-        </ul>
       </section>
     </div>
 
-    <footer>
-      <p>Built with Claude Code agents, directed by the owner.</p>
-      <p>Sources: US Treasury par yield curve rates; Kenneth R. French Data Library.</p>
-      <p id="footer-meta">Not investment advice.</p>
+    <footer class="site-footer">
+      <p>Built with AI agents, directed by the owner.</p>
+      <p>Sources: US Treasury daily par yield curve rates; Kenneth R. French Data Library. No raw daily market series are redistributed here.</p>
+      <p class="mono tnum" id="footer-meta">Not investment advice.</p>
     </footer>
   </main>
 
