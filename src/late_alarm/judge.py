@@ -10,6 +10,8 @@ from scipy.special import xlogy
 from scipy.stats import chi2
 from threadpoolctl import threadpool_limits
 
+from late_alarm import later
+
 SEED = 20261228
 DRAWS = 10_000
 HEADLINE = ["HS full", "VC delta", "EWMA full", "GARCH full", "FHS full", "MC full", "ML full"]
@@ -458,6 +460,7 @@ def judge(market, forecasts, profit):
             "all_shocks": late_all_shocks,
             "ml_against_fhs_shortcut": ml_against_fhs(late, "shortcut"),
         },
+        "worked_out_later": later.measure(var99, profit, first, calm, turns, needed),
     }
 
 

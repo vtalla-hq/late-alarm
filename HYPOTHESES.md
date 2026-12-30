@@ -190,3 +190,16 @@ No model, profit or shock rule had run on real market data when these were made:
    - The 60 days after any shock are left out of the calm days, also when the shock itself comes too early or too late to be counted. The flag for a turn in the 250 days before works the same way.
    - The average path of VaR around turns is left out if there are fewer than 5 turns, and published results are rounded to 4 digits, so that daily market data can't be worked back from them.
    - The ranges in amendment 1 came from a few markets. `scripts/check_method.py` measures the same thing on many.
+
+## Added after the results
+
+The first real run was on December 29, 2026, at commit 890e9ce. Everything below was written after it. None of it changes a rule, a forecast or a verdict above.
+
+- **A detail the plan didn't state:** discount factors between half-year dates follow straight lines in their logarithm. The code has done this from the start. A reviewer who used straight lines in the zero rates instead got VaR up to 0.11% different.
+- **More measures**, asked for by a reviewer who had seen the results, in `src/late_alarm/later.py` and under `worked_out_later` in `results/results.json`:
+  - days late without the 60-day cap, searched to the end of the data
+  - the share of days 1 to 20 and 1 to 60 after turns with VaR at 80% of the needed level or more
+  - average VaR on all forecast days and on days that aren't calm, with the same ranges as for calm cost
+  - calm cost split by whether a turn lies 1 to 500 trading days earlier
+  - calm cost and days late when each model is multiplied by the one number that makes losses beat it on 1% of days, which is only known in hindsight
+  - the average absolute daily change of the logarithm of VaR
