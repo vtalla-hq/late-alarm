@@ -82,6 +82,8 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - **Site** (Neon agent, 123957b), then text and label fixes by the head. No overflow at 360, 390, 768 and 1440 px, no console errors, no outside requests; the agent measured contrast of at least 6.55:1 and no axe-core violations.
 - **Release scan** of all 125 file versions in the history: no market data rows, no email but Cboe's, one author (the noreply address), gitleaks finds nothing.
 
+- **Fresh clone** of b64c688 in WSL: `uv sync --locked`, all 11 test files, 672 passed, 2 skipped (they need QuantLib, which CI installs). `scripts/download.py` from an empty folder fetched and verified all 38 files in 14 seconds.
+
 ## For the write-up (from the reviews)
 - FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
 - FHS also imagines very large short-yield moves after years near zero.
