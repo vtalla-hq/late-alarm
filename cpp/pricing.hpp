@@ -141,7 +141,7 @@ struct Bond { double price, duration, convexity, dv01; };
 // are the usual ones, with respect to the note's own yield.
 inline Bond bond(const Yields& par, double coupon, double maturity, double age) {
   require_finite(par);
-  require(std::isfinite(coupon) && coupon >= 0, "coupon must be 0 or more");
+  require(std::isfinite(coupon), "coupon must be finite");
   require(maturity >= 0.5 && maturity <= 10 && 2 * maturity == std::floor(2 * maturity),
           "maturity must be a whole number of half years, up to 10 years");
   require(age >= 0 && age < maturity, "age must be from 0 to below maturity");
@@ -296,6 +296,7 @@ inline Sensitivities sensitivities(const Yields& par, double vol) {
 }
 
 // Runs pnl(move) for each row of moves[n][10]. Every row is worked out on its own, so threads can't change a bit.
+// A move that isn't finite gives NaN here and is refused at the end, because a thread can't throw to its caller.
 template <class F>
 std::vector<double> each_move(const double* moves, std::size_t n, int threads, F pnl) {
   require(threads >= 1 && threads <= kMaxThreads, "threads must be from 1 to 4");
@@ -303,7 +304,11 @@ std::vector<double> each_move(const double* moves, std::size_t n, int threads, F
   // Starting a thread costs about as much as 100 moves
   const std::size_t parts = std::min<std::size_t>(threads, 1 + n / 1000);
   auto run = [&](std::size_t part) {
-    for (std::size_t i = n * part / parts; i < n * (part + 1) / parts; ++i) out[i] = pnl(moves + i * kFactors);
+    for (std::size_t i = n * part / parts; i < n * (part + 1) / parts; ++i) {
+      const double* move = moves + i * kFactors;
+      const bool usable = std::all_of(move, move + kFactors, [](double x) { return std::isfinite(x); });
+      out[i] = usable ? pnl(move) : std::numeric_limits<double>::quiet_NaN();
+    }
   };
   {
     std::vector<std::jthread> others;

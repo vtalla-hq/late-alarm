@@ -83,8 +83,15 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     check_finite(s.first, "first");
     check_finite(s.second, "second");
   });
-  allow_refusal([&] { check_finite(la::pnl_full(par, vol, days, moves.data(), 3, 1), "pnl_full"); });
-  allow_refusal([&] { check_finite(la::pnl_shortcut(par, vol, days, moves.data(), 3, 1), "pnl_shortcut"); });
+  const bool usable = std::all_of(moves.begin(), moves.end(), [](double x) { return std::isfinite(x); });
+  allow_refusal([&] {
+    check_finite(la::pnl_full(par, vol, days, moves.data(), 3, 1), "pnl_full");
+    check(usable, "pnl_full took a move that isn't finite");
+  });
+  allow_refusal([&] {
+    check_finite(la::pnl_shortcut(par, vol, days, moves.data(), 3, 1), "pnl_shortcut");
+    check(usable, "pnl_shortcut took a move that isn't finite");
+  });
   return 0;
 }
 

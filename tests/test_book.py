@@ -160,6 +160,17 @@ def test_bad_input_raises(pnl, par, vol, days, moves, threads):
         pnl(par, vol, days, moves, threads)
 
 
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+@pytest.mark.parametrize("factor", range(10))
+def test_one_number_that_is_not_finite_raises(factor, bad):
+    moves = some_moves(4000)
+    moves[3999, factor] = bad
+    for pnl in (_core.pnl_full, _core.pnl_shortcut):
+        for days in (1, 30):  # at 30 days the put has run out, and its price no longer reads the volatility
+            with pytest.raises(ValueError):
+                pnl(CURVE, VOL, days, moves)
+
+
 def test_a_move_with_no_curve_raises_from_any_thread():
     moves = some_moves(4000)
     moves[3999] = NO_CURVE

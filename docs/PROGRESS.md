@@ -53,9 +53,22 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   thread for the matrix library), and one picks the last of the five GARCH climbs instead of the best.
 - `__main__.py` now also writes the profit split, the three portfolios and H7. Daily values go to `daily/`, which git ignores, for the check in R.
 
+- **F2, F3 and F6 review** (new Opus agent, on simulated data): no blockers. Its own pricing agrees with the core within 4e-11 for everything over 2,000 cases, and its own backtest within 6e-11 a day. Fixed: `pnl_full` took a NaN
+  volatility move as volatility 0, turnover counted the first purchase, notes with negative coupons stopped the portfolio part, and 18 of its 47 breaks survived the tests. Replayed after the fixes with 4 more: one
+  survives, a price check that later checks repeat.
+- Simulated run at 0dac518 with 50,000 draws (`python -m late_alarm --simulated`, 9,197 days, December 29, 2026): 8 min 33 s with other work running, 272 MB.
+- CI had failed once by 1.02e-8 against 1e-8: the test fitted GARCH a second time, and the last digits depend on the processor. It now uses the run's own fits.
+
+## For the write-up (from the reviews)
+- FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
+- FHS also imagines very large short-yield moves after years near zero.
+- The put and the notes are rolled every night at no cost, and the 40% limit nearly fixes the weights, so "H7 held" says little.
+- C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
+
 ## In progress
-- Two new Opus reviewers since December 29, 2026: F2, F3 and F6 (task `late-alarm-f2-review-2`, lane `r2`), and the re-check of F4 and F5 (task `late-alarm-f4f5-recheck-1`, lane `r45`).
-- A lead from the interrupted F2 review, confirmed by reading: a NaN volatility move gives a finite, wrong profit. To fix once the reviewer has reported.
+- F4 and F5 re-check: new Opus agent, task `late-alarm-f4f5-recheck-1`, lane `r45`.
+- F7: Neon agent, task `late-alarm-f7-r-check`, owns `r/`, works on the simulated output in `~/late-alarm-r-check/simulated` (WSL).
+- `scripts/wsl.sh` deletes results in a lane when it copies the tree again. Make the real run in a lane of its own and copy its output out at once.
 
 ## Next
 - Fix what the reviews find, then second reviews by Neon.

@@ -20,7 +20,10 @@ def explain(market, profit):
         each = change * (first + 0.5 * second * change)
         rows.append([each[0], each[1], each[2:10].sum(), each[10]])
     parts = pd.DataFrame(rows, index=market.index[1:], columns=PARTS)
-    return parts.assign(unexplained=profit - parts.sum(axis=1))
+    parts = parts.assign(unexplained=profit - parts.sum(axis=1, skipna=False))
+    if not np.isfinite(parts).all(axis=None):
+        raise ValueError("a part of the profit isn't a finite number")
+    return parts
 
 
 def summarise(parts, profit, after_turns):
@@ -32,7 +35,7 @@ def summarise(parts, profit, after_turns):
         return {
             "profit": float(whole),
             **{name: float(x) for name, x in rms.items()},
-            "unexplained_share": float(rms["unexplained"] / whole),
+            "unexplained_over_profit": float(rms["unexplained"] / whole),
         }
 
     return {

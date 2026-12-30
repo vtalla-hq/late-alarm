@@ -147,8 +147,7 @@ def test_par_bonds_reprice_to_100(par):
     for years, y in list(zip(NODES, par))[1:]:
         paid = discounts[1 : int(2 * years) + 1]
         assert 100 * (y / 2 * paid.sum() + paid[-1]) == pytest.approx(100, abs=1e-10)
-        if y >= 0:  # bond() refuses a negative coupon
-            assert _core.bond(par, y, years, 0)["price"] == pytest.approx(100, abs=1e-10)
+        assert _core.bond(par, y, years, 0)["price"] == pytest.approx(100, abs=1e-10)
 
 
 def test_note_risk_matches_repricing():
@@ -214,6 +213,11 @@ def test_implied_vol_round_trip(is_call, case):
         assert vol == pytest.approx(case[4], abs=1e-9)
 
 
+def test_implied_vol_can_be_huge():
+    price = _core.option(True, 100, 100, 1, 0, 10)["price"]
+    assert _core.implied_vol(True, price, 100, 100, 1, 0) == pytest.approx(10, abs=1e-6)
+
+
 def test_option_limits():
     for time, vol in [(0, 0.2), (0.5, 0), (0, 0)]:
         for spot in (90, 110):
@@ -222,6 +226,9 @@ def test_option_limits():
             assert (call["price"], put["price"]) == pytest.approx((max(ahead, 0), max(-ahead, 0)), abs=1e-12)
             assert (call["delta"], put["delta"]) == ((1, 0) if ahead > 0 else (0, -1))
             assert call["gamma"] == call["vega"] == 0
+        # At the strike the price has a kink, and delta is the average of both sides
+        call, put = _core.option(True, 100, 100, time, 0, vol), _core.option(False, 100, 100, time, 0, vol)
+        assert (call["delta"], put["delta"], call["gamma"]) == (0.5, -0.5, 0)
     # The limits are where the formula is heading
     near = _core.option(True, 110, 100, 0.5, 0.05, 1e-3)
     assert near == pytest.approx(_core.option(True, 110, 100, 0.5, 0.05, 0), abs=1e-9)
@@ -254,7 +261,8 @@ NAN, INF = math.nan, math.inf
         lambda: _core.zero_curve([NAN] + CURVE[1:]),
         lambda: _core.zero_curve(CURVE[:7] + [0.6]),  # so steep that the 10-year discount factor would be negative
         lambda: _core.zero_curve([-5.0] + CURVE[1:]),
-        lambda: _core.bond(CURVE, -0.01, 5, 0),
+        lambda: _core.bond(CURVE, NAN, 5, 0),
+        lambda: _core.bond(CURVE, -0.5, 5, 0),  # worth less than nothing
         lambda: _core.bond(CURVE, 0.05, 5.2, 0),
         lambda: _core.bond(CURVE, 0.05, 10.5, 0),
         lambda: _core.bond(CURVE, 0.05, 5, 5),

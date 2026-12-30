@@ -66,7 +66,7 @@ def first_days_of_months(dates):
 def backtest(returns, choose):
     """Daily returns after costs. Weights chosen on the evening of a month's first trading day earn from the next day.
 
-    The cost of buying the first holdings comes before the first return, so it is left out for every portfolio.
+    Buying the first holdings comes before the first return, so its cost and its size are left out for every portfolio.
     """
     r = returns.to_numpy()
     trades = first_days_of_months(returns.index)
@@ -78,7 +78,7 @@ def backtest(returns, choose):
         if t in trades:
             target = choose(r[t - WINDOW + 1 : t + 1])
             cost = COST @ np.abs(target - held)
-            traded += np.abs(target - held).sum()
+            traded += np.abs(target - held).sum() if t > trades[0] else 0
             held = target
             chosen.append(target)
         else:

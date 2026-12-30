@@ -88,10 +88,12 @@ The self-check's thread test was also run once by hand with GCC's thread sanitiz
 | C++, 1 thread | 9.24 ms | 7.99 to 9.80 | 51 | 18.5x | 1.1x |
 | C++, 4 threads | 2.87 ms | 2.45 to 4.88 | 51 | 59.6x | 3.6x |
 
-A second run right after gave 17.4x and 47.2x against Python, and 1.4x and 3.7x against NumPy. The fair one-thread claim is **17 to 19 times plain Python and barely faster than NumPy**. Most of C++'s lead over NumPy comes from the
-threads. The computer was also doing other work.
+A second run right after gave 17.4x and 47.2x against Python, and 1.4x and 3.7x against NumPy. The fair one-thread claim is **17 to 19 times plain Python and about the same as well-tuned NumPy**. Most of C++'s lead over NumPy comes from the
+threads. The computer was also doing other work. A reviewer's own NumPy version, tuned to work in chunks of 2,500 rows, took 8.42 ms against 8.55 ms for C++ on one thread.
 
-8,000 different books with 25,000 moves each, the size the models need, took 25.5 seconds with 4 threads.
+8,000 different books with 25,000 moves each took 25.5 seconds with 4 threads.
+
+`implied_vol` and a note's duration, convexity and DV01 are part of the pricing library and its tests. The risk run itself doesn't use them.
 
 ## Not checked
 

@@ -26,9 +26,22 @@ LEVELS = np.column_stack([np.log1p(MARKET["ret"]).cumsum(), np.log(MARKET["vol"]
 MOVES = np.vstack([np.full(10, np.nan), LEVELS[1:] - LEVELS[:-1]])  # MOVES[t] is the move of day t
 
 
+FITS = {}  # what run() fitted, by the window it fitted on
+
+
+def window_key(column):
+    return tuple(column.round(12))
+
+
 @pytest.fixture(scope="module")
 def result():
-    return models.run(MARKET)
+    def fit_and_remember(column, fit=models.fit_garch):
+        FITS[window_key(column)] = found = fit(column)
+        return found
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(models, "fit_garch", fit_and_remember)
+        return models.run(MARKET)
 
 
 def forecast(result, t, model, valuation):
@@ -156,7 +169,7 @@ def test_draws():
 
 
 @pytest.fixture(scope="module")
-def imagined():
+def imagined(result):
     """Tomorrow's moves on the last day, with the GARCH fits run() would use there, and what they should look like."""
     t = DAYS[-1]
     fits = garch_fits(t)
@@ -206,9 +219,9 @@ def test_random_moves_are_repriced(result, imagined, model, valuation):
 
 
 def garch_fits(t):
-    """Fits from the latest refit day on or before t."""
+    """The run's own fits from the latest refit day on or before t. Fitting again gives other last digits on some computers."""
     refit = FIRST + (t - FIRST) // REFIT * REFIT
-    return [models.fit_garch(column) for column in MOVES[refit - 1000 : refit].T]
+    return [FITS[window_key(column)] for column in MOVES[refit - 1000 : refit].T]
 
 
 def garch_series(alpha, beta, days, seed):

@@ -42,4 +42,17 @@ def test_summary_sizes(profit):
     result = explain.summarise(parts, profit["full"], some)
     assert result["after_turns"]["rates"] == pytest.approx(np.sqrt(np.mean(parts["rates"].iloc[10:30] ** 2)))
     assert result["all_days"]["profit"] == pytest.approx(np.sqrt(np.mean(profit["full"] ** 2)))
-    assert result["largest_unexplained"] == pytest.approx(np.abs(parts["unexplained"]).max())
+    after = np.sqrt(np.mean(profit["full"][10:30] ** 2))
+    assert result["after_turns"]["profit"] == pytest.approx(after)
+    unexplained = np.sqrt(np.mean(parts["unexplained"].iloc[10:30] ** 2))
+    assert result["after_turns"]["unexplained_over_profit"] == pytest.approx(unexplained / after)
+    for sign in (1, -1):  # the largest is a loss in one of the two
+        largest = explain.summarise(sign * parts, profit["full"], some)["largest_unexplained"]
+        assert largest == pytest.approx(np.abs(parts["unexplained"]).max())
+
+
+def test_a_missing_return_is_refused(profit):
+    market = MARKET.copy()
+    market.iloc[200, market.columns.get_loc("ret")] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        explain.explain(market, profit["full"])
