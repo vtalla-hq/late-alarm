@@ -45,7 +45,7 @@ def for_page(results):
     """The part of the results that the web page in site/ draws."""
     models = {}
     for name in results["headline_models"]:
-        m = results["models"][name]
+        m, later = results["models"][name], results["worked_out_later"][name]
         models[name] = {
             "late": {key: m["late"][key] for key in ("mean", "median", "range95", "stuck", "each")},
             "speed": m["late"].get("against_hs", {}).get("verdict"),
@@ -55,6 +55,12 @@ def for_page(results):
             "price": m["cost"].get("calm_cost_against_hs", {}).get("verdict"),
             "share_beaten": m["tests"]["share_beaten"],
             "path": m["share_of_needed_days_-5_to_60"],
+            "missed_after_all_shocks": results["also_reported"]["all_shocks"][name]["stuck"],
+            "worked_out_later": {
+                "cost_all_days": later["average_var"]["all_days"],
+                "average_daily_change": later["average_daily_change"],
+                "if_beaten_on_1_percent": later["if_beaten_on_1_percent"],
+            },
         }
     turns = [shock["date"] for shock in results["shocks"] if shock["is_turn"]]
     return {
