@@ -63,6 +63,12 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
   112 windows, and with 50,000 draws VC, EWMA and GARCH are within 1.3% of the truth on average, MC within 1.6%. 17 of its 45 breaks weren't noticed by the tests. All are now. Daily values are saved right after the
   models run, so a later crash can't lose a real run. Details the plan left open are written down as amendment 5.
 
+- **F7, the check in R** (Neon agent, wrote it from `HYPOTHESES.md` alone). On the simulated run all 48 test verdicts and every number agree to the 4 digits we publish. Its 3,910 GARCH fits found a fault in ours: in some
+  windows of the option volatility our five starts missed the best peak (15 of 391 against a wide search, 47 of 391 against the best of all methods tried). Fixed with twenty starts on a wider grid, which missed none of 894
+  windows. R's own six starts still miss some, so the two can differ there. `scripts/compare_r.py` compares them.
+- `scripts/check_method.py 60 300` on the final judging code (94bec09, December 29, 2026, 8 min 22 s, four processes): all four bars met. Saved in `results/method_check.json`. The true model is 0 or 1 days late in 81% of 902 turns, 1.95 days on
+  average. ES ratio 0.99 for the true model and 2.71 for one 30% too low. 95% ranges for one model's cost hold the truth in 68% to 75% of 300 markets, the 99% range of a difference in 89%.
+
 ## For the write-up (from the reviews)
 - FHS can imagine a very large volatility move after a crash, and one such scenario can rule the shortcut's ES. Say so beside shortcut ES. The 99% VaR, which H5 uses, hardly moves.
 - FHS also imagines very large short-yield moves after years near zero.
@@ -72,10 +78,8 @@ Read `~/portfolio/MASTER2.md` (Project F) first. This file says where the work s
 - C++ on one thread is about as fast as well-tuned NumPy. The lead comes from threads.
 
 ## In progress
-- F7: Neon agent, task `late-alarm-f7-r-check`, owns `r/`, works on the simulated output in `~/late-alarm-r-check/simulated` (WSL).
-- `scripts/wsl.sh` deletes results in a lane when it copies the tree again. Make the real run in a lane of its own and copy its output out at once.
+- The first real run, by the head, in WSL lane `real`. `scripts/wsl.sh` deletes results in a lane when it copies the tree again, so copy the output out at once and never sync that lane again.
 
 ## Next
-- Run `scripts/check_method.py` on the final code and save it in `results/`.
-- Then the head makes the first real run and logs its commit.
-- F7 (R, must not read the Python models), site, P1.
+- R check on the real output.
+- Site, README, RESULTS, OWNER_TASK, P1.

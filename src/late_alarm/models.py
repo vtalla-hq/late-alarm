@@ -120,11 +120,16 @@ def fit_garch(moves):
         variance = garch_variance(squares, persistence * share, persistence * (1 - share))[:-1]
         return np.mean(np.log(variance) + squares / variance)
 
-    # After a crash the likelihood can have more than one peak, so climb from the five best points of a coarse grid
-    grid = [(p, s) for p in (0.3, 0.7, 0.9, 0.97, 0.995) for s in (0.02, 0.05, 0.1, 0.2, 0.5)]
+    # The likelihood can have several peaks, some of them at a tiny share or at a share of 1. So climb from the twenty
+    # best points of a grid that reaches both ends. The check in R showed that a narrower grid missed some.
+    grid = [
+        (p, s)
+        for p in (0.05, 0.2, 0.4, 0.6, 0.75, 0.85, 0.92, 0.96, 0.98, 0.99, 0.996, 0.999)
+        for s in (0.002, 0.005, 0.01, 0.02, 0.04, 0.07, 0.12, 0.2, 0.35, 0.6, 1)
+    ]
     climbs = [
         minimize(loss, start, method="L-BFGS-B", bounds=[(0, MAX_PERSISTENCE), (0, 1)])
-        for start in sorted(grid, key=loss)[:5]
+        for start in sorted(grid, key=loss)[:20]
     ]
     persistence, share = min(climbs, key=lambda climb: climb.fun).x
     return persistence * share, persistence * (1 - share)

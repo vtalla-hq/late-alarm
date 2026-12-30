@@ -1,0 +1,134 @@
+{
+ "days_per_market": 9197,
+ "draws_per_day": 5000,
+ "true_model": {
+  "markets": 60,
+  "turns": 902,
+  "rejected_at_5_percent": {
+   "true": {
+    "kupiec": {
+     "share": 0.03333333333333333,
+     "standard_error": 0.023174059571793568,
+     "of": 60
+    },
+    "independence": {
+     "share": 0.0,
+     "standard_error": 0.0,
+     "of": 60
+    },
+    "joint": {
+     "share": 0.016666666666666666,
+     "standard_error": 0.01652719420071502,
+     "of": 60
+    }
+   },
+   "too_low": {
+    "kupiec": {
+     "share": 1.0,
+     "standard_error": 0.0,
+     "of": 60
+    },
+    "independence": {
+     "share": 0.016666666666666666,
+     "standard_error": 0.01652719420071502,
+     "of": 60
+    },
+    "joint": {
+     "share": 1.0,
+     "standard_error": 0.0,
+     "of": 60
+    }
+   }
+  },
+  "share_beaten": {
+   "true": 0.01006995282251505,
+   "too_low": 0.03167602082316577
+  },
+  "es_ratio": {
+   "true": 0.9934032284521133,
+   "too_low": 2.7126582054383355
+  },
+  "true_model_days_late": {
+   "mean": 1.9534368070953436,
+   "median": 1.0,
+   "share_0_or_1": 0.811529933481153,
+   "share_at_60": 0.0011086474501108647
+  },
+  "needed_level_divided_by_true_var": {
+   "mean": 0.9902496390329536,
+   "median": 0.9573082842630043,
+   "middle_80_percent": [
+    0.8136728258108902,
+    1.1919733458839772
+   ]
+  },
+  "passes": {
+   "tests reject the true model no more than about 5% of the time": true,
+   "Kupiec catches 30% too low in every market": true,
+   "true model 0 or 1 days late in at least 70% of turns": true,
+   "true model under 3 days late on average": true
+  }
+ },
+ "rules": {
+  "markets": 300,
+  "turns_per_market": {
+   "mean": 14.913333333333334,
+   "least": 6,
+   "most": 23
+  },
+  "markets_under_8_turns": {
+   "share": 0.006666666666666667,
+   "standard_error": 0.0046983054470813275,
+   "of": 300
+  },
+  "two_equal_models": {
+   "sign_flip_p_at_most_0.01": {
+    "share": 0.0033333333333333335,
+    "standard_error": 0.003327773140415986,
+    "of": 300
+   },
+   "called_faster_or_slower": {
+    "share": 0.0033333333333333335,
+    "standard_error": 0.003327773140415986,
+    "of": 300
+   },
+   "called_dearer_or_cheaper": {
+    "share": 0.06666666666666667,
+    "standard_error": 0.01440164599646191,
+    "of": 300
+   },
+   "99%_range_leaves_out_zero": {
+    "share": 0.06666666666666667,
+    "standard_error": 0.01440164599646191,
+    "of": 300
+   }
+  },
+  "ewma_called_faster_than_hs": {
+   "share": 0.8966666666666666,
+   "standard_error": 0.01757418139919615,
+   "of": 300
+  },
+  "calm_cost_ranges_hold_the_truth": {
+   "95%, HS": {
+    "share": 0.7466666666666667,
+    "standard_error": 0.025110127807689838,
+    "of": 300
+   },
+   "95%, EWMA": {
+    "share": 0.6833333333333333,
+    "standard_error": 0.026856959922826266,
+    "of": 300
+   },
+   "99%, EWMA minus HS": {
+    "share": 0.8866666666666667,
+    "standard_error": 0.01830199341500709,
+    "of": 300
+   }
+  },
+  "average_calm_cost": {
+   "HS": 1.555246921076243,
+   "EWMA": 0.8361862089358955,
+   "EWMA minus HS": -0.7190607121403473
+  }
+ }
+}
