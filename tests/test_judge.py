@@ -536,7 +536,7 @@ def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch,
     command.main()
     assert given_to_source == [(judge.SEED, 9197) if made_up else ("raw",)] and given_to_models[0] is market
     end = "-simulated" if made_up else ""
-    assert {path.name for path in tmp_path.iterdir()} == {f"results{end}", f"daily{end}"}
+    assert {path.name for path in tmp_path.iterdir()} == {f"results{end}", f"daily{end}"} | (set() if made_up else {"site"})
     folder = tmp_path / f"results{end}"
     results = json.loads((folder / "results.json").read_text())
     assert results["made_from"]["commit"] == "abc"
@@ -546,6 +546,16 @@ def test_the_command_writes_results_and_tables(simulated, tmp_path, monkeypatch,
     assert len(pd.read_csv(folder / "shocks.csv")) == results["sample"]["shocks"]
     assert pd.read_csv(folder / "hypotheses.csv")["hypothesis"].tolist() == ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]
     assert results["portfolio"] == {"days": 5}
+    page = json.loads(((folder if made_up else tmp_path / "site") / "data.json").read_text())
+    assert list(page["models"]) == judge.HEADLINE and page["sample"] == results["sample"]
+    assert page["turns"] == [shock["date"] for shock in results["shocks"] if shock["is_turn"]]
+    for name, model in page["models"].items():
+        full = results["models"][name]
+        assert model["late"]["each"] == full["late"]["each"] and model["late"]["range95"] == full["late"]["range95"]
+        assert (model["late_equal_cost"], model["cost"]) == (full["late_equal_cost"]["mean"], full["cost"]["calm_cost"])
+        assert model["cost_range95"] == full["cost"]["range95"]["calm_cost"]
+    assert page["models"]["EWMA full"]["speed"] == results["models"]["EWMA full"]["late"]["against_hs"]["verdict"]
+    assert page["models"]["EWMA full"]["price"] == results["models"]["EWMA full"]["cost"]["calm_cost_against_hs"]["verdict"]
     turns = [market.index.get_loc(shock["date"]) for shock in results["shocks"] if shock["is_turn"]]
     days = sorted({t + k for t in turns for k in range(1, 21)})
     assert list(command.after_turns(market.index, results["shocks"])) == list(market.index[days])

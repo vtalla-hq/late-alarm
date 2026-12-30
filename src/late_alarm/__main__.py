@@ -41,9 +41,37 @@ def publishable(value):
     return value
 
 
-def write(results, folder):
+def for_page(results):
+    """The part of the results that the web page in site/ draws."""
+    models = {}
+    for name in results["headline_models"]:
+        m = results["models"][name]
+        models[name] = {
+            "late": {key: m["late"][key] for key in ("mean", "median", "range95", "stuck", "each")},
+            "speed": m["late"].get("against_hs", {}).get("verdict"),
+            "late_equal_cost": m["late_equal_cost"]["mean"],
+            "cost": m["cost"]["calm_cost"],
+            "cost_range95": m["cost"]["range95"]["calm_cost"],
+            "price": m["cost"].get("calm_cost_against_hs", {}).get("verdict"),
+            "share_beaten": m["tests"]["share_beaten"],
+            "path": m["share_of_needed_days_-5_to_60"],
+        }
+    turns = [shock["date"] for shock in results["shocks"] if shock["is_turn"]]
+    return {
+        "made_from": results["made_from"],
+        "sample": results["sample"],
+        "models": models,
+        "turns": turns,
+        "hypotheses": {name: h["held"] for name, h in results["hypotheses"].items()},
+    }
+
+
+def write(results, folder, page_folder):
     folder.mkdir(exist_ok=True)
+    page_folder.mkdir(exist_ok=True)
     results = publishable(results)
+    page = json.dumps(for_page(results), indent=1, allow_nan=False)
+    (page_folder / "data.json").write_text(page + "\n", encoding="utf-8", newline="\n")
     text = json.dumps(results, indent=1, allow_nan=False)
     (folder / "results.json").write_text(text + "\n", encoding="utf-8", newline="\n")
     tables = {
@@ -82,7 +110,7 @@ def main():
     results["portfolio"], results["hypotheses"]["H7"] = portfolio.compare(market)
 
     folder = Path("results-simulated" if simulated else "results")
-    write(results, folder)
+    write(results, folder, folder if simulated else Path("site"))
     print(judge.model_table(results).to_string(index=False, float_format="%.3g"))
     print({name: "held" if h["held"] else "failed" for name, h in results["hypotheses"].items()})
     print(f"Wrote {folder}/")
